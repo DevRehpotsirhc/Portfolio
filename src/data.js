@@ -145,7 +145,7 @@ export const ui = {
 export const experience = {
     3: {
         company: "Expertos Consulting",
-        years: "2024 - Currently",
+        years: "2024 - 2026",
         position: "Fullstack developer",
         desc: "Web applications, financial dashboards, workflow automations, mass reporting tools, and software testing were developed in a collaborative team environment.",
         technologies: ["Python", "Django Rest Framework", "JavaScript", "React", "Linux", "Docker", "GitHub"],
@@ -159,7 +159,7 @@ export const experience = {
         cv: {
             position: "Full Stack Developer",
             company: "Expertos Consulting",
-            period: ["August 2024", "Currently"],
+            period: ["August 2024", "December 2026"],
             bullets: [
                 "Developed Expertos Inventario, an internal inventory and purchasing platform (Django REST Framework, React, PostgreSQL) with JWT authentication, roles and permissions, a real-time KPI dashboard, low-stock alerts, and supplier and purchase order management.",
                 "Optimized the company's legacy CRM database queries (60K+ records) with LIMIT/OFFSET pagination and stored procedures, cutting response time by 98.75% (from 40 s to 0.5 s).",
