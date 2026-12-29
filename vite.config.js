@@ -12,6 +12,15 @@ const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(file
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: '/',
+  // Listen on every network interface, so `npm run dev` / `npm run preview` can be opened
+  // from other devices on the local network (phone, tablet) through this PC's IP.
+  server: {
+    host: true,
+    port: 5173
+  },
+  preview: {
+    host: true
+  },
   // Pre-bundle test deps so Vitest browser runs don't reload mid-run.
   optimizeDeps: {
     include: ['storybook/test']
