@@ -10,6 +10,7 @@ import {
     experience,
     companies,
     technicalSkills,
+    extraStackAreas,
     softSkills,
     languages,
     projects,
@@ -166,6 +167,10 @@ describe("languages", () => {
         expect(lang.proficiency).toBeLessThanOrEqual(1)
     })
 
+    it.each(languages.map((l) => [l.language, l]))("%s has a flag image", (_, lang) => {
+        expect(isNonEmptyString(lang.flag)).toBe(true)
+    })
+
     it("has no duplicate languages", () => {
         const names = languages.map((l) => l.language)
         expect(new Set(names).size).toBe(names.length)
@@ -208,7 +213,20 @@ describe("projects", () => {
         const stack = project.stack || []
         const highlights = project.highlights || []
         expect(new Set(stack).size).toBe(stack.length)
-        expect(new Set(highlights).size).toBe(highlights.length)
+        expect(new Set(highlights.map(({ title }) => title)).size).toBe(highlights.length)
+    })
+
+    it.each(entries)("%s highlights have an icon, title and detail", (_, project) => {
+        ;(project.highlights || []).forEach(({ icon, title, detail }) => {
+            expect(icon).toBeTruthy()
+            expect(isNonEmptyString(title)).toBe(true)
+            expect(isNonEmptyString(detail)).toBe(true)
+        })
+    })
+
+    it.each(entries)("%s stack items all belong to a known area", (_, project) => {
+        const known = new Set([...Object.values(technicalSkills).flat().map(([name]) => name), ...Object.keys(extraStackAreas)])
+        expect((project.stack || []).filter((item) => !known.has(item))).toEqual([])
     })
 })
 

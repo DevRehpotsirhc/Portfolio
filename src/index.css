@@ -488,10 +488,132 @@ html.dark [data-visible="true"] > .timeline-dot {
   box-shadow: 0 0 0 5px rgb(69 202 204 / 0.2);
 }
 
-/* ---------- Language proficiency bars fill when seen ---------- */
-.proficiency-fill {
-  clip-path: inset(0 var(--fill-gap, 100%) 0 0 round 999px);
-  transition: clip-path 1100ms var(--ease-out) 200ms;
+/* ---------- Skills tabs ---------- */
+/* Sunken track; the selected tab uses the shared <Button> look (classes in Skills.jsx) */
+.skill-tabs {
+  background: rgb(226 232 240 / 0.7); /* slate-200 */
+  border: 2px solid var(--game-line);
+  box-shadow: inset 0 2px 4px rgb(15 23 42 / 0.12);
+}
+
+html.dark .skill-tabs {
+  background: rgb(5 13 20 / 0.6);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.4);
+}
+
+.skill-tab:not([aria-selected="true"]) {
+  color: #475569; /* slate-600 */
+  border: 2px solid transparent;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out);
+}
+
+.skill-tab:not([aria-selected="true"]):hover {
+  color: #0f172a;
+  background-color: rgb(255 255 255 / 0.6);
+}
+
+html.dark .skill-tab:not([aria-selected="true"]) {
+  color: #cbd5e1; /* slate-300 */
+}
+
+html.dark .skill-tab:not([aria-selected="true"]):hover {
+  color: #fff;
+  background-color: rgb(255 255 255 / 0.06);
+}
+
+.skill-tab:focus-visible {
+  outline: 2px solid #4745cc;
+  outline-offset: 2px;
+}
+
+html.dark .skill-tab:focus-visible {
+  outline-color: #45cacc;
+}
+
+/* Viewport follows the visible panel's height when the section is not pinned */
+.skill-viewport {
+  transition: height 350ms var(--ease-out);
+}
+
+/* The panels already slide in as a whole: no per-card reveal or pop inside the track,
+   it fought the horizontal movement and replayed as each panel came in */
+.skill-track .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+.skill-track .reveal > .game-card {
+  animation: none !important;
+}
+
+/* Not pinned: the tabs slide the track. Pinned: GSAP drives the track's transform from scroll */
+.skill-track[data-pinned="false"] {
+  transform: translateX(calc(var(--slide, 0) * (-100% - 1.5rem)));
+  transition: transform 500ms var(--ease-out);
+}
+
+/* The tabbed panel keeps an even 2px border, matching the tab bar above */
+.skill-tabpanel > .game-panel {
+  border-bottom: 2px solid var(--game-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-viewport,
+  .skill-track[data-pinned="false"] {
+    transition: none;
+  }
+
+  .skill-tab {
+    transition: none !important;
+  }
+}
+
+/* ---------- Language cards: level badge + CEFR scale ---------- */
+.language-card {
+  --lang-accent: #4745cc; /* medium-500 */
+  --lang-accent-edge: #2f2da4; /* medium-600 */
+  --lang-on-accent: #fff;
+}
+
+html.dark .language-card {
+  --lang-accent: #5bd0d2; /* secundary-400 */
+  --lang-accent-edge: #237f80; /* secundary-700 */
+  --lang-on-accent: #051414;
+}
+
+/* Native languages get the warm complementary colour */
+.language-card[data-native="true"] {
+  --lang-accent: #a46b2d; /* complementary-600: white text needs >= 3:1 */
+  --lang-accent-edge: #5c3c19; /* complementary-800 */
+  --lang-on-accent: #fff;
+}
+
+html.dark .language-card[data-native="true"] {
+  --lang-accent: #dcaf7f; /* complementary-300 */
+  --lang-accent-edge: #a46b2d; /* complementary-600 */
+  --lang-on-accent: #1a1006;
+}
+
+.language-level {
+  background-color: var(--lang-accent);
+  border-color: color-mix(in oklab, var(--lang-accent) 80%, #000);
+  border-bottom-color: var(--lang-accent-edge);
+  color: var(--lang-on-accent);
+}
+
+.cefr-fill {
+  background-color: var(--lang-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 450ms var(--ease-out) calc(200ms + var(--i, 0) * 110ms);
+}
+
+.cefr-fill[data-on="true"] {
+  transform: scaleX(1);
 }
 
 /* ---------- Overlays: modal, menu, alert ---------- */
@@ -881,7 +1003,7 @@ html.dark {
     transform: none;
   }
 
-  .proficiency-fill {
+  .cefr-fill {
     transition: none;
   }
 

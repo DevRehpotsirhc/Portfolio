@@ -2,10 +2,60 @@ import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Alert } from "../ui/Alert"
 import { useProjectModalPreview } from "../../hooks/useProjectModalPreview"
-import { ui } from "../../data"
+import { extraStackAreas, technicalSkills, ui } from "../../data"
 
 const t = ui.projects
 const SWIPE_THRESHOLD_PX = 40
+
+const sectionTitleStyles = "mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-medium-500 dark:text-secundary-300"
+
+const skillAreas = Object.entries(technicalSkills).filter(([area]) => area !== "Main")
+const FALLBACK_AREA = "Others"
+
+/** name -> { area, iconPath, light, dark }, taken from the technical skills catalog. */
+const techByName = new Map()
+skillAreas.forEach(([area, items]) => {
+    items.forEach(([name, asset, light, dark]) => {
+        if (!techByName.has(name)) {
+            techByName.set(name, {
+                area,
+                iconPath: new URL(`../../assets/${asset}.svg`, import.meta.url).href,
+                light,
+                dark
+            })
+        }
+    })
+})
+
+/** [[area, names]] in the same order as the skills catalog, without empty areas. */
+const groupStackByArea = (stack) => {
+    const areaOf = (name) => techByName.get(name)?.area ?? extraStackAreas[name] ?? FALLBACK_AREA
+
+    return skillAreas
+        .map(([area]) => [area, stack.filter((name) => areaOf(name) === area)])
+        .filter(([, names]) => names.length > 0)
+}
+
+const StackItem = ({ name }) => {
+    const tech = techByName.get(name)
+
+    return (
+        <li className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <span
+                aria-hidden="true"
+                style={tech ? { "--tech-light": tech.light, "--tech-dark": tech.dark } : undefined}
+                className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                    tech ? "bg-(--tech-light) dark:bg-(--tech-dark)" : "bg-slate-300 dark:bg-slate-700"
+                }`}
+            >
+                {tech
+                    ? <img src={tech.iconPath} alt="" className="size-4.5 object-contain brightness-0 dark:invert" />
+                    : name.charAt(0).toUpperCase()}
+            </span>
+            <span translate="no">{name}</span>
+        </li>
+    )
+}
 
 const PreviewArrow = ({ direction, onClick }) => {
     const isNext = direction === "next"
@@ -79,38 +129,45 @@ export const ProjectModalContent = ({ project }) => {
     }
 
     return (
-        <section className="space-y-5">
+        <section className="space-y-7">
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                 {project.longDescription}
             </p>
 
             {project.stack?.length ? (
                 <article>
-                    <h5 className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-medium-500 dark:text-secundary-300">
-                        {t.sections.stack}
-                    </h5>
-                    <ul className="flex flex-wrap gap-2">
-                        {project.stack.map((item) => (
-                            <li
-                                key={`${project.id}-${item}`}
-                                className="game-chip rounded-lg border-slate-300 border-b-slate-400 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:border-b-slate-600 dark:bg-slate-800 dark:text-slate-200"
-                            >
-                                {item}
-                            </li>
+                    <h5 className={sectionTitleStyles}>{t.sections.stack}</h5>
+                    <dl className="divide-y divide-slate-300/80 border-y border-slate-300/80 dark:divide-slate-700/70 dark:border-slate-700/70">
+                        {groupStackByArea(project.stack).map(([area, items]) => (
+                            <div key={area} className="grid gap-x-4 gap-y-2 py-3 sm:grid-cols-[9rem_1fr]">
+                                <dt className="text-sm sm:leading-7 text-slate-600 dark:text-slate-400">{area}</dt>
+                                <dd>
+                                    <ul className="flex flex-wrap gap-x-5 gap-y-2.5">
+                                        {items.map((name) => <StackItem key={name} name={name} />)}
+                                    </ul>
+                                </dd>
+                            </div>
                         ))}
-                    </ul>
+                    </dl>
                 </article>
             ) : null}
 
             {project.highlights?.length ? (
                 <article>
-                    <h5 className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-medium-500 dark:text-secundary-300">
-                        {t.sections.highlights}
-                    </h5>
-                    <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                        {project.highlights.map((item) => (
-                            <li key={`${project.id}-${item}`} className="game-chip rounded-lg border-slate-300 border-b-slate-400 bg-white px-3 py-2 dark:border-slate-700 dark:border-b-slate-600 dark:bg-slate-900/40">
-                                {item}
+                    <h5 className={sectionTitleStyles}>{t.sections.highlights}</h5>
+                    <ul className="grid gap-x-8 gap-y-5 pt-1 sm:grid-cols-2">
+                        {project.highlights.map((highlight) => (
+                            <li key={highlight.title} className="flex items-start gap-3.5">
+                                <span
+                                    aria-hidden="true"
+                                    className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-b-4 border-medium-700 bg-medium-500 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] dark:border-secundary-800 dark:bg-secundary-700"
+                                >
+                                    <highlight.icon className="size-5" />
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="text-base font-semibold leading-snug text-dark dark:text-white">{highlight.title}</p>
+                                    <p className="mt-0.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{highlight.detail}</p>
+                                </div>
                             </li>
                         ))}
                     </ul>

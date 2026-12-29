@@ -5,6 +5,7 @@ import expinv4 from "./expinv4.webp"
 import expinv5 from "./expinv5.webp"
 import expinv6 from "./expinv6.webp"
 import expinv7 from "./expinv7.webp"
+import { ChartLine, Gauge, Package, Truck } from "lucide-react"
 
 const projectsData = {
     "Expertos Inventario": {
@@ -28,10 +29,10 @@ const projectsData = {
             "Git", "GitHub"
         ],
         highlights: [
-            "Real-time dashboard with KPIs and critical low-stock alerts",
-            "Product catalog with detailed editing and category organization",
-            "Unified management of suppliers and purchase orders",
-            "Visual reports to track inventory value and trend evolution"
+            { icon: Gauge, title: "Real-time dashboard", detail: "KPIs and critical low-stock alerts" },
+            { icon: Package, title: "Product catalog", detail: "Detailed editing and category organization" },
+            { icon: Truck, title: "Unified purchasing", detail: "Suppliers and purchase orders managed together" },
+            { icon: ChartLine, title: "Visual reports", detail: "Inventory value and trend evolution" }
         ],
         links: [
             { label: "Private Repository", href: "", isPrivate: true }

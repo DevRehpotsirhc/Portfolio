@@ -10,6 +10,9 @@ import { Brain, Crown, RefreshCw, Rocket, Scale, Users } from "lucide-react"
 import expertosLogo from "./assets/expertos.svg"
 import ibmLogo from "./assets/ibm.svg"
 import senaLogo from "./assets/sena.svg"
+import usFlag from "./assets/flags/us.svg"
+import esFlag from "./assets/flags/es.svg"
+import deFlag from "./assets/flags/de.svg"
 
 import expertosInventarioData from "./assets/projects/Expertos Inventario/Expertos Inventario"
 import gestionData from "./assets/projects/Gestion/Gestion"
@@ -73,6 +76,7 @@ export const ui = {
     skills: {
         eyebrow: "What I work with",
         title: "Skills",
+        tabsLabel: "Skill categories",
         technical: {
             title: "Technical skills",
             showAll: "Show All...",
@@ -211,6 +215,14 @@ export const companies = {
 /* [name, svg file in src/assets (no extension), light color, dark color, keepOriginalColors?] */
 /* "Main" holds the skills shown outside the modal.                   */
 /* ------------------------------------------------------------------ */
+/* Area of the project stack items that have no entry (and no logo) in technicalSkills */
+export const extraStackAreas = {
+    Vite: "Frontend",
+    Elementor: "Frontend",
+    TKinter: "Frontend",
+    crontab: "DevOps / Tools"
+}
+
 export const technicalSkills = {
     Main: [
         ["Python", "python", "#FDE68A", "#306998"],
@@ -332,10 +344,11 @@ export const softSkills = {
 /* Languages (proficiency from 0 to 1)                                */
 /* cvLevel: text printed in the CV. showInPortfolio: false = CV only  */
 /* ------------------------------------------------------------------ */
+// `flag`: round-cropped image shown next to the language in the portfolio
 export const languages = [
-    { language: "English", proficiency: 0.71, level: "B2", cvLevel: "Upper Intermediate (B2)" },
-    { language: "Spanish", proficiency: 1, level: "Native", cvLevel: "Native" },
-    { language: "German", proficiency: 0.15, level: "A1", cvLevel: "Basic (A1)", showInPortfolio: false }
+    { language: "English", flag: usFlag, proficiency: 0.71, level: "B2", cvLevel: "Upper Intermediate (B2)" },
+    { language: "Spanish", flag: esFlag, proficiency: 1, level: "Native", cvLevel: "Native" },
+    { language: "German", flag: deFlag, proficiency: 0.15, level: "A1", cvLevel: "Basic (A1)", showInPortfolio: false }
 ]
 
 export const portfolioLanguages = languages.filter((l) => l.showInPortfolio !== false)

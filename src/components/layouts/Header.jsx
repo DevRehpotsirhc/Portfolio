@@ -8,6 +8,7 @@ import { useDownloadCV } from "../../hooks/useDownloadCV"
 import { contact, profile, ui, whatsappHref } from "../../data"
 import { usePresence } from "../../hooks/usePresence"
 import { useScrollSpy } from "../../hooks/useScrollSpy"
+import { scrollToSection } from "../../hooks/scrollToSection"
 
 
 
@@ -167,9 +168,7 @@ export const Header = ({ about = "", experience = "", skills = "", projects = ""
                                 href={link.href}
                                 onClick={(e) => {
                                     e.preventDefault()
-                                    document.querySelector(link.href)?.scrollIntoView({
-                                        behavior: "smooth"
-                                    })
+                                    scrollToSection(link.href)
                                 }}
                                 aria-current={activeSection && link.href === `#${activeSection}` ? "location" : undefined}
                                 className={`hidden ${link.showClass} group relative transition-colors duration-300 aria-[current=location]:text-medium-600 dark:aria-[current=location]:text-secundary-300`}
@@ -216,9 +215,7 @@ export const Header = ({ about = "", experience = "", skills = "", projects = ""
                                 onClick={(e) => {
                                     e.preventDefault()
                                     setOpen(false)
-                                    document.querySelector(link.href)?.scrollIntoView({
-                                        behavior: "smooth"
-                                    })
+                                    scrollToSection(link.href)
                                 }}
                                 aria-current={activeSection && link.href === `#${activeSection}` ? "location" : undefined}
                                 className={`${link.hideClass} group relative w-full text-center transition-colors duration-300 aria-[current=location]:text-medium-600 dark:aria-[current=location]:text-secundary-300`}

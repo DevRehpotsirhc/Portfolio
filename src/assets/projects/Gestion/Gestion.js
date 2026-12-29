@@ -2,6 +2,7 @@ import gestion3 from "./gestion3.webp"
 import gestion4 from "./gestion4.webp"
 import gestion5 from "./gestion5.webp"
 import gestion6 from "./gestion6.webp"
+import { LayoutTemplate, MonitorSmartphone, RefreshCw, Target } from "lucide-react"
 
 const projectsData = {
     "Landing Page Website": {
@@ -11,13 +12,13 @@ const projectsData = {
         longDescription:
             "Gestion represents the administration and continuous optimization of a corporate landing page built with WordPress and Elementor. The project focuses on visual editing, content structure, responsive behavior, and conversion-oriented improvements to keep the page aligned with branding and business goals.",
         stack: [
-            "WordPress", "Elementor", "HTML5", "CS3"
+            "WordPress", "Elementor", "HTML5", "CSS3"
         ],
         highlights: [
-            "Creation and maintenance of landing page sections using Elementor",
-            "Visual and structural optimization focused on conversion and user experience",
-            "Responsive adjustments for desktop, tablet, and mobile devices",
-            "Content updates, layout consistency, and design system alignment"
+            { icon: LayoutTemplate, title: "Landing page sections", detail: "Created and maintained using Elementor" },
+            { icon: Target, title: "Conversion-focused design", detail: "Visual and structural optimization for user experience" },
+            { icon: MonitorSmartphone, title: "Responsive adjustments", detail: "Desktop, tablet, and mobile devices" },
+            { icon: RefreshCw, title: "Consistent content", detail: "Updates aligned with the layout and design system" }
         ],
         links: [],
         collections: [

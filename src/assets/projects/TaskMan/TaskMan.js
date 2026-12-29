@@ -1,5 +1,6 @@
 import TaskMan from "./TaskMan.webp"
 import TaskMan4 from "./TaskMan4.webp"
+import { CalendarClock, ClipboardList, Network, Printer } from "lucide-react"
 
 const projectsData = {
     "TaskMan - Bot": {
@@ -12,10 +13,10 @@ const projectsData = {
             "Python", "Playwright", "Bash", "crontab", "Git", "GitHub", "TKinter", "Docker"
         ],
         highlights: [
-            "Automated WAN service status reports on scheduled windows",
-            "Technical endpoint inventory with active ports, MAC, IP, and latency",
-            "Enterprise printer scraping for early incident detection",
-            "Centralized operational evidence for support and decision-making"
+            { icon: CalendarClock, title: "Automated WAN reports", detail: "Service status on scheduled windows" },
+            { icon: Network, title: "Endpoint inventory", detail: "Active ports, MAC, IP, and latency" },
+            { icon: Printer, title: "Printer scraping", detail: "Early incident detection on enterprise printers" },
+            { icon: ClipboardList, title: "Centralized evidence", detail: "Operational data for support and decision-making" }
         ],
         links: [
             { label: "Private Repository", href: "", isPrivate: true }

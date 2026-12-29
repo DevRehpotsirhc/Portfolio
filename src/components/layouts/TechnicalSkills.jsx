@@ -22,7 +22,7 @@ const technicalCategories = Object.entries(technicalCatalog).filter(([groupName]
 
 const t = ui.skills.technical
 
-export const TechnicalSkills = () => {
+export const TechnicalSkills = ({ showTitle = true }) => {
     const [isModalOpen, setIsModalOpen] = useState(false)
 
     const closeModal = () => setIsModalOpen(false)
@@ -30,9 +30,11 @@ export const TechnicalSkills = () => {
     return (
         <>
             <article className="game-panel rounded-2xl bg-white/80 p-5 backdrop-blur-sm dark:bg-dark/30">
-                <header className="mb-4">
-                    <h3 className="text-lg font-semibold text-dark dark:text-white">{t.title}</h3>
-                </header>
+                {showTitle ? (
+                    <header className="mb-4">
+                        <h3 className="text-lg font-semibold text-dark dark:text-white">{t.title}</h3>
+                    </header>
+                ) : null}
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                     {technicalMain.map(({ name, iconPath, colors, keepOriginalColors }, index) => (

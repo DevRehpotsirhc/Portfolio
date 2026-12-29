@@ -39,8 +39,11 @@ export const Page = () => {
             <Welcome redirectUrl={"#experience"} contactRef={contactRef} />
             <ExperienceTimeline />
             <CompaniesMarquee />
-            <Skills />
-            <Projects />
+            {/* Pinned together while Skills scrolls sideways, so the start of Projects stays in sight below */}
+            <div data-skills-pin>
+                <Skills />
+                <Projects />
+            </div>
             <Footer />
         </>
     )

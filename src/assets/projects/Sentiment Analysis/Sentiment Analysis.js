@@ -3,6 +3,7 @@ import sa2 from "./sa2.webp"
 import sa3 from "./sa3.webp"
 import sa4 from "./sa4.webp"
 import sa5 from "./sa5.webp"
+import { BrainCircuit, MessageSquareText, PackageOpen, Trophy } from "lucide-react"
 
 const projectsData = {
     "Sentiment Analysis Model": {
@@ -12,13 +13,13 @@ const projectsData = {
         longDescription:
             "Sentiment Analysis Model is a language model trained with Transformers and LoRA fine-tuning to deliver robust sentiment classification. This work was part of the model set that earned me the max puntuation in IBM's national competition. The repository is public on Hugging Face, showcasing both performance and full technical traceability.",
         stack: [
-            "sklearn", "PyTorch", "Google Colab", "Transformers", "MLFlow", "Pandas", "NumPy"
+            "Scikit-Learn", "PyTorch", "Google Colab", "Transformers", "MLFlow", "Pandas", "NumPy"
         ],
         highlights: [
-            "Model trained with Transformers + LoRA for efficient fine-tuning",
-            "Sentiment classification ready for real-world text analytics",
-            "Winning project in IBM's national competition",
-            "Public Hugging Face repository for validation and deployment"
+            { icon: BrainCircuit, title: "Efficient fine-tuning", detail: "Model trained with Transformers + LoRA" },
+            { icon: MessageSquareText, title: "Sentiment classification", detail: "Ready for real-world text analytics" },
+            { icon: Trophy, title: "Winning project", detail: "IBM's national competition" },
+            { icon: PackageOpen, title: "Public repository", detail: "On Hugging Face, for validation and deployment" }
         ],
         links: [
             { label: "Hugging Face", href: "https://huggingface.co/SenaSoft/chdv-sentiment-analysis", isPrivate: false }

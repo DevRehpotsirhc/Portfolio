@@ -60,14 +60,16 @@ const SoftSkillCard = ({ name, content }) => {
     )
 }
 
-export const SoftSkills = () => {
+export const SoftSkills = ({ showTitle = true }) => {
     const softSkills = useMemo(() => Object.entries(softSkillsData), [])
 
     return (
         <article className="game-panel rounded-2xl bg-white/80 p-5 backdrop-blur-sm dark:bg-dark/30">
-            <header className="mb-4">
-                <h3 className="text-lg font-semibold text-dark dark:text-white">{ui.skills.soft.title}</h3>
-            </header>
+            {showTitle ? (
+                <header className="mb-4">
+                    <h3 className="text-lg font-semibold text-dark dark:text-white">{ui.skills.soft.title}</h3>
+                </header>
+            ) : null}
 
             <div className="grid grid-cols-2 gap-3 max-[324.98px]:grid-cols-1 xl:grid-cols-3">
                 {softSkills.map(([name, content], index) => (

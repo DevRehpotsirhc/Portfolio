@@ -1,6 +1,7 @@
 import valiCRC from "./valiCRC.webp"
 import valiCRC2 from "./valiCRC2.webp"
 import valiCRC3 from "./valiCRC3.webp"
+import { MessageSquare, MousePointerClick, PhoneOutgoing, Zap } from "lucide-react"
 
 const projectsData = {
     "Check CRC": {
@@ -13,10 +14,10 @@ const projectsData = {
             "Python", "HTML5", "CSS3", "JavaScript"
         ],
         highlights: [
-            "Fast checks of regulatory status for phone numbers",
-            "Channel-level enablement results: message, call, or app",
-            "Simple interface for operational use with minimal onboarding",
-            "Supports higher-efficiency outbound contact workflows"
+            { icon: Zap, title: "Fast checks", detail: "Regulatory status for any phone number" },
+            { icon: MessageSquare, title: "Results by channel", detail: "Enabled or not for message, call, or app" },
+            { icon: MousePointerClick, title: "Simple interface", detail: "Operational use with minimal onboarding" },
+            { icon: PhoneOutgoing, title: "Efficient outbound contact", detail: "Supports higher-efficiency contact workflows" }
         ],
         links: [],
         collections: [

@@ -153,8 +153,16 @@ export const SkillsSection = {
         const body = within(document.body)
         const t = ui.skills
 
+        await step("technical skills is the tab open by default", async () => {
+            const tab = canvas.getByRole("tab", { name: t.technical.title })
+            await expect(tab).toHaveAttribute("aria-selected", "true")
+            const panel = canvasElement.querySelector(`#${tab.getAttribute("aria-controls")}`)
+            await expect(panel).toHaveAttribute("aria-labelledby", tab.id)
+            await expect(panel).not.toHaveAttribute("inert")
+            await expect(canvas.getAllByRole("tab")).toHaveLength(3)
+        })
+
         await step("shows the main technical skills", async () => {
-            await expect(canvas.getByText(t.technical.title)).toBeInTheDocument()
             for (const [name] of technicalSkills.Main) {
                 await expect(canvas.getByAltText(`${name} logo`)).toBeInTheDocument()
             }
@@ -185,17 +193,31 @@ export const SkillsSection = {
         })
 
         await step("shows soft skills", async () => {
+            await userEvent.click(canvas.getByRole("tab", { name: t.soft.title }))
+            await expect(canvas.getByRole("tab", { name: t.soft.title })).toHaveAttribute("aria-selected", "true")
+            // Only the selected panel is interactive; the others stay in the carousel but inert
+            await expect(canvasElement.querySelector("#skills-panel-technical")).toHaveAttribute("inert")
+            await expect(canvasElement.querySelector("#skills-panel-soft")).not.toHaveAttribute("inert")
             for (const [name, skill] of Object.entries(softSkills)) {
                 await expect(canvas.getByText(name)).toBeInTheDocument()
                 await expect(canvas.getByText(skill.desc)).toBeInTheDocument()
             }
         })
 
-        await step("shows languages with their percentage", async () => {
+        await step("shows languages with their level", async () => {
+            await userEvent.click(canvas.getByRole("tab", { name: t.languages.title }))
             for (const lang of portfolioLanguages) {
                 await expect(canvas.getByText(lang.language)).toBeInTheDocument()
-                await expect(canvas.getByText(`${Math.round(lang.proficiency * 100)}%`)).toBeInTheDocument()
+                await expect(canvas.getAllByText(lang.level).length).toBeGreaterThan(0)
             }
+        })
+
+        await step("arrow keys move between tabs", async () => {
+            await userEvent.keyboard("{ArrowRight}")
+            await expect(canvas.getByRole("tab", { name: t.technical.title })).toHaveAttribute("aria-selected", "true")
+            await expect(canvas.getByRole("tab", { name: t.technical.title })).toHaveFocus()
+            await userEvent.keyboard("{End}")
+            await expect(canvas.getByRole("tab", { name: t.languages.title })).toHaveAttribute("aria-selected", "true")
         })
     }
 }
@@ -276,7 +298,8 @@ export const ProjectsSection = {
             await expect(modal.getByText(project.longDescription)).toBeInTheDocument()
             await expect(modal.getByText(t.sections.stack)).toBeInTheDocument()
             for (const highlight of project.highlights || []) {
-                await expect(modal.getByText(highlight)).toBeInTheDocument()
+                await expect(modal.getByText(highlight.title)).toBeInTheDocument()
+                await expect(modal.getByText(highlight.detail)).toBeInTheDocument()
             }
         })
 

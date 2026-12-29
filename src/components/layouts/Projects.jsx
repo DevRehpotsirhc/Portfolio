@@ -366,8 +366,8 @@ export const Projects = () => {
     }
 
     return (
-        <section ref={sectionRef} id="projects" style={{ "--render-estimate": "1150px" }} className="defer-render mx-auto w-full max-w-7xl px-4 py-12 sm:px-8">
-            <div id="headerContent" className="mb-8 mt-14 flex flex-col gap-2">
+        <section ref={sectionRef} id="projects" style={{ "--render-estimate": "1150px" }} className="defer-render mx-auto w-full max-w-7xl px-4 pb-12 pt-16 sm:px-8">
+            <div id="headerContent" className="mb-8 mt-0 flex flex-col gap-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.3em] text-medium-500 dark:text-secundary-300">{t.eyebrow}</p>
                 <h2 className="text-2xl font-semibold text-dark dark:text-white sm:text-3xl">{t.title}</h2>
             </div>
@@ -383,7 +383,7 @@ export const Projects = () => {
                         onTouchEnd={handleImageTouchEnd}
                         onTouchCancel={handleImageTouchCancel}
                         onKeyDown={handleCarouselKeyDown}
-                        className="group relative h-120 w-full overflow-hidden rounded-4xl border-2 border-b-8 border-medium-700 bg-medium-500 shadow-[inset_0_2px_0_rgb(255_255_255/0.25),0_20px_40px_-22px_rgb(71_69_204/0.6)] dark:border-[#16334d] dark:bg-dark dark:shadow-[0_20px_40px_-22px_rgb(69_202_204/0.35)] text-left cursor-pointer"
+                        className="group relative h-120 w-full overflow-hidden rounded-4xl border-2 border-b-8 border-medium-500 bg-medium-300 shadow-[inset_0_2px_0_rgb(255_255_255/0.25),0_20px_40px_-22px_rgb(71_69_204/0.6)] dark:border-[#16334d] dark:bg-dark dark:shadow-[0_20px_40px_-22px_rgb(69_202_204/0.35)] text-left cursor-pointer"
                     >
                         {/* Transparent full-area button: opens details without nesting the arrow buttons inside it */}
                         <button
