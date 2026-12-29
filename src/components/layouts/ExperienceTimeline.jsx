@@ -70,7 +70,7 @@ export const ExperienceTimeline = ({ data = experience }) => {
                                     {item.kpis?.length ? (
                                         <dl aria-label={ui.experience.kpisLabel} className="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-medium-100 bg-medium-100 dark:border-secundary-800 dark:bg-secundary-800 @md:grid-cols-3">
                                             {item.kpis.map((kpi) => (
-                                                <div key={`${item.company}-${kpi.label}`} className="flex flex-col-reverse gap-1 bg-medium-50 px-4 py-3 dark:bg-secundary-950">
+                                                <div key={`${item.company}-${kpi.label}`} className="flex flex-col-reverse justify-end gap-1 bg-medium-50 px-4 py-3 dark:bg-secundary-950">
                                                     <dt className="text-xs font-medium leading-4 text-slate-700 dark:text-slate-200">
                                                         {kpi.label}
                                                         {kpi.detail ? <span className="mt-1 block text-[11px] font-normal leading-4 text-slate-600 dark:text-slate-400">{kpi.detail}</span> : null}

@@ -152,7 +152,7 @@ export const experience = {
         years: "2024 - 2026",
         position: "Fullstack developer",
         desc: "Web applications, financial dashboards, workflow automations, mass reporting tools, and software testing were developed in a collaborative team environment.",
-        technologies: ["Python", "Django Rest Framework", "JavaScript", "React", "Linux", "Docker", "GitHub"],
+        technologies: ["Python", "Django Rest Framework", "JavaScript", "React", "Linux", "Docker"],
         // Optional summary tiles shown on the timeline card
         kpis: [
             { value: "98.75%", label: "Faster CRM queries", detail: "from 40 sec. to 0.5 sec. on 60K+ records on old database" },
