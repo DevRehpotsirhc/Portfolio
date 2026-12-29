@@ -277,15 +277,16 @@ export const Skills = () => {
                 })}
             </div>
 
-            {/* Viewport: clips the track sideways; the padding keeps card shadows and hover lifts visible */}
+            {/* Viewport: clips the track sideways, at the section edges so the panel shadow (up to 28px) fits.
+                The track gap must stay wider than the padding + that shadow, or the next panel shows */}
             <div
-                className="skill-viewport -mx-2 -mb-12 overflow-hidden px-2 pb-12 pt-1"
-                style={!pinned && panelHeight ? { height: `calc(${panelHeight}px + 3.25rem)` } : undefined}
+                className="skill-viewport -mx-4 -mb-14 overflow-hidden px-4 pb-14 pt-1 sm:-mx-8 sm:px-8"
+                style={!pinned && panelHeight ? { height: `calc(${panelHeight}px + 3.75rem)` } : undefined}
             >
                 <div
                     ref={trackRef}
                     data-pinned={pinned}
-                    className="skill-track flex items-start gap-6"
+                    className="skill-track flex items-start gap-16"
                     style={{ "--slide": activeIndex }}
                 >
                     {tabs.map((tab, index) => {

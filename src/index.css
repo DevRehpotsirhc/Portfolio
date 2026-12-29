@@ -552,7 +552,7 @@ html.dark .skill-tab:focus-visible {
 
 /* Not pinned: the tabs slide the track. Pinned: GSAP drives the track's transform from scroll */
 .skill-track[data-pinned="false"] {
-  transform: translateX(calc(var(--slide, 0) * (-100% - 1.5rem)));
+  transform: translateX(calc(var(--slide, 0) * (-100% - 4rem)));
   transition: transform 500ms var(--ease-out);
 }
 
