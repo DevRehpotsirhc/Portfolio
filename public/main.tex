@@ -1,147 +1,107 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 
-\usepackage[margin=0.7in]{geometry}
+\usepackage[margin=0.6in]{geometry}
 \usepackage{lmodern}
 \usepackage[T1]{fontenc}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{titlesec}
 \usepackage{parskip}
-\usepackage{xcolor}
+
+\hypersetup{pdftitle={Christopher Jose Aponte Ovalles - Full Stack Developer | Python, Django, React}, pdfauthor={Christopher Jose Aponte Ovalles}, pdflang={en}}
 
 \pagestyle{empty}
+% Words are never split between lines, so applicant tracking systems read them whole
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
 
 \titleformat{\section}
 {\large\bfseries}
 {}
 {0em}
 {}[\titlerule]
+\titlespacing*{\section}{0pt}{7pt}{3pt}
 
-\setlist[itemize]{leftmargin=1.3em, itemsep=3pt}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=1.3em, itemsep=1.5pt, topsep=1pt, parsep=0pt, partopsep=0pt}
 
 \begin{document}
 
 \begin{center}
-    {\LARGE \textbf{Christopher Jose Aponte Ovalles}}\\[5pt]
-    {\large Full Stack Developer \& Data Scientist}\\[6pt]
-    Bogota D.C., Colombia \\
-    +57 319 4749249 \quad | \quad
-    \href{mailto:christopher4ponte@gmail.com}{christopher4ponte@gmail.com}
+    {\LARGE \textbf{Christopher Jose Aponte Ovalles}}\\[4pt]
+    {\large Full Stack Developer | Python, Django, React}\\[4pt]
+    Bogotá D.C., Colombia \enspace | \enspace +57 319 4749249 \enspace | \enspace \href{mailto:christopher4ponte@gmail.com}{christopher4ponte@gmail.com}\\
+    \href{https://christopher.it.com}{christopher.it.com} \enspace | \enspace \href{https://www.linkedin.com/in/christopher-aponte/}{linkedin.com/in/christopher-aponte} \enspace | \enspace \href{https://github.com/DevRehpotsirhc}{github.com/DevRehpotsirhc}
 \end{center}
-
-\vspace{0.3cm}
 
 \section*{Professional Summary}
 
-Full Stack Software Developer and Data Scientist with more than two years of experience in process automation, financial data analysis, AI model training, and backend/frontend solution development. Experienced in REST API development, ETL processes, data visualization, and software testing. Proactive, adaptable, and results-oriented professional with strong analytical and problem-solving skills.
+Full Stack Developer with more than two years of experience delivering complete web applications: databases, REST APIs with Django REST Framework, and React interfaces. Has developed 7+ internal tools covering inventory, OCR, monitoring, and automation, with measurable performance improvements on legacy systems.
+
+\section*{Technical Skills}
+
+\textbf{Backend:} Python, Django REST Framework, PHP, C\#, .NET Framework, JWT, Swagger/OpenAPI
+
+\textbf{Frontend:} JavaScript, TypeScript, React, HTML5, CSS3, Tailwind CSS, Chart.js, WordPress
+
+\textbf{Databases:} PostgreSQL, MySQL, MongoDB
+
+\textbf{Testing:} PyTest, Playwright, Storybook, Postman
+
+\textbf{Tools:} Docker, Linux, Git, GitHub, Bash, n8n
 
 \section*{Professional Experience}
 
-\textbf{Full Stack Developer} \hfill \textbf{Expertos Consulting}\\
-\textit{August 2024 -- December 2026}
+\textbf{Full Stack Developer} | Expertos Consulting \hfill \textit{August 2024 -- December 2026}
 
 \begin{itemize}
-    \item Developed Expertos Inventario, an internal inventory and purchasing platform (Django REST Framework, React, PostgreSQL) with JWT authentication, roles and permissions, a real-time KPI dashboard, low-stock alerts, and supplier and purchase order management.
-    \item Optimized the company's legacy CRM database queries (60K+ records) with LIMIT/OFFSET pagination and stored procedures, cutting response time by 98.75\% (from 40 s to 0.5 s).
+    \item Developed Expertos Inventario, an internal inventory and purchasing platform (Django REST Framework, React, PostgreSQL) with JWT authentication, roles and permissions, a real-time KPI dashboard, and low-stock alerts.
+    \item Optimized the legacy CRM's database queries (60K+ records) with LIMIT/OFFSET pagination and stored procedures, cutting response time by 98.75\% (from 40 s to 0.5 s).
     \item Built OCR Extractor, a tool that extracts text from PDFs and images and loads it into the database.
+    \item Created CheckCRC, a Python and JavaScript application that validates in seconds whether a phone number may be contacted by message, call, or app under CRC rules.
     \item Developed a service and printer status reporting bot with network scanning, using Python, Playwright, Tkinter (GUI), Nmap, and Wireshark.
-    \item Created CheckCRC, an application for validating phone numbers against the CRC.
-    \item Managed the company's WordPress landing page and implemented security measures after an impersonation attempt.
-    \item Built OnScrapping, a Python and Playwright bot that simulates a webhook for client filing status on a legacy Flash 11.5 platform.
+    \item Managed the company's WordPress and Elementor landing page: responsive adjustments, conversion-focused sections, and security measures after an impersonation attempt.
 \end{itemize}
 
-\vspace{0.2cm}
-
-\textbf{Monitor} \hfill \textbf{National Learning Service (SENA)}\\
-\textit{March 2024 -- August 2024}
+\textbf{Monitor} | National Learning Service (SENA) \hfill \textit{March 2024 -- August 2024}
 
 \begin{itemize}
     \item Managed databases and optimized queries for Excel-based data consolidation and analysis.
     \item Automated administrative forms and internal processes.
-    \item Designed reports and visual materials for institutional presentations.
 \end{itemize}
-
-\section*{Education}
-
-\textbf{Technologist in Software Analysis and Development} \\
-National Learning Service (SENA) \hfill 2024 -- 2026
-
-\section*{Certifications}
-
-\begin{itemize}
-    \item Massive Data Systematization Using Analytical Methods and Technological Tools (Intermediate Level) — IBM \& SENA (2025)
-    \item Application of the Scrum Framework for Software Development Projects — SENA (2025)
-    \item Relational Database Administrator — Fundación C.S. (2024)
-    \item Exploratory Data Analysis with Python — SENA (2024)
-    \item Database Construction with MySQL — SENA (2024)
-\end{itemize}
-
-\section*{Technical Skills}
-
-\textbf{Backend:}
-Python, Django REST Framework, PHP, Composer, C\#, .NET Framework, Visual Basic, MongoEngine, JWT, Swagger/OpenAPI
-
-\textbf{Data Analysis:}
-Pandas, NumPy, Matplotlib, Seaborn, Plotly, Jupyter Notebook, Google Colab
-
-\textbf{Machine Learning:}
-Scikit-Learn, PyTorch, Transformers, MLFlow
-
-\textbf{Databases:}
-PostgreSQL, MongoDB, MySQL
-
-\textbf{Frontend:}
-JavaScript, TypeScript, React, HTML5, CSS3, Tailwind CSS, Maizzle, Chart.js, WordPress
-
-\textbf{Testing:}
-PyTest, PHPUnit, Selenium, Playwright, Storybook, Postman
-
-\textbf{DevOps / Tools:}
-Docker, Git, GitHub, Bash
-
-\textbf{Security:}
-Nmap, Wireshark
-
-\textbf{Business Intelligence:}
-Excel, Power BI
-
-\textbf{Others:}
-n8n, Draw.io
 
 \section*{Projects}
 
 \begin{itemize}
-    \item \textbf{CHDV Sentiment Analysis}\\
-    \url{https://huggingface.co/SenaSoft/chdv-sentiment-analysis}
-
-    \item \textbf{CHDV Summarization}\\
-    \url{https://huggingface.co/SenaSoft/chdv-summarization}
-
-    \item \textbf{Wissen – Student Behavior Tracking System} (Private Repository)
-
-    \item \textbf{Expertos Inventario} (Private Repository)
-
-    \item \textbf{TaskMan Bot} (Private Repository)
+    \item \textbf{Expertos Inventario} (Private Repository)\\
+    Single dashboard for catalog, categories, suppliers, and purchase orders, from the low-stock alert to the completed order.
+    \item \textbf{Personal Portfolio} | \href{https://christopher.it.com}{christopher.it.com}\\
+    Built from scratch with React, Tailwind CSS, Vite, and GSAP: dark mode, animations that respect reduced-motion settings, SEO metadata, and Storybook components.
+    \item \textbf{Wissen} (Private Repository)\\
+    Student behavior tracking system.
 \end{itemize}
 
 \section*{Achievements}
 
 \begin{itemize}
-    \item Winner of a national Artificial Intelligence competition judged by IBM.
-    \item Trained AI models for multivariate classification, emotion analysis, and automated text summarization.
-    \item Recognized as the only participant to perform real-world system testing during the competition.
+    \item Winner of a national Artificial Intelligence competition judged by IBM (2025), with the highest score in the category.
 \end{itemize}
 
-\section*{Soft Skills}
+\section*{Education}
 
-Leadership \textbullet\ Adaptability \textbullet\ Proactivity \textbullet\ Strategic Thinking \textbullet\ Teamwork \textbullet\ Decision Making
+\textbf{Technologist in Software Analysis and Development} | National Learning Service (SENA) \hfill \textit{2024 -- 2026}
+
+\section*{Certifications}
+
+\begin{itemize}
+    \item Application of the Scrum Framework for Software Development Projects — SENA (2025)
+    \item Relational Database Administrator — Fundación C.S. (2024)
+    \item Database Construction with MySQL — SENA (2024)
+\end{itemize}
 
 \section*{Languages}
 
-\begin{itemize}
-    \item Spanish — Native
-    \item English — Upper Intermediate (B2)
-    \item German — Basic (A1)
-\end{itemize}
+Spanish — Native \textbullet\ English — Upper Intermediate (B2) \textbullet\ German — Basic (A1)
 
 \end{document}

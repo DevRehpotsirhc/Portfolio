@@ -11,6 +11,7 @@
     "test:unit": "vitest run --project unit",
     "cv": "node scripts/build-cv.js",
     "cv-pdf": "node scripts/build-cv.js --publish",
+    "cv:roles": "node scripts/build-role-cvs.js",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

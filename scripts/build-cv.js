@@ -1,51 +1,57 @@
 /**
  * build-cv.js
  * ------------------------------------------------------------------
- *   npm run cv       -> regenerates public/main.tex from src/data.js
- *                       and compiles it to public/main.pdf
- *   npm run cv-pdf   -> same, then replaces the PDF downloaded from the
- *                       site ("Download CV" button)
+ *   npm run cv       -> generates public/main.tex (English) and compiles
+ *                       it to public/main.pdf
+ *   npm run cv-pdf   -> same, then replaces the PDFs downloaded from the
+ *                       site: English (/) and Spanish (/es/)
  *
- * src/data.js imports images/SVGs and React icons, which plain Node
- * cannot load, so it is loaded through Vite's SSR module loader.
+ * Both are the same CV, the SITE_ROLE of scripts/cv/roles.js, so they
+ * always say the same thing in each language.
+ *
+ * The CVs per role (npm run cv:roles) live in build-role-cvs.js.
  * ------------------------------------------------------------------
  */
-import { copyFile, readFile, writeFile } from "node:fs/promises"
+import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import os from "node:os"
 import path from "node:path"
 import process from "node:process"
 import { fileURLToPath } from "node:url"
-import { createServer } from "vite"
 import { compileTexToPdf } from "./cv/compilePdf.js"
-import { renderCv } from "./cv/renderCv.js"
+import { loadData } from "./cv/loadData.js"
+import { renderRoleCv } from "./cv/renderRoleCv.js"
+import { resolveRole } from "./cv/roles.js"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const texFile = path.join(root, "public", "main.tex")
 const localPdf = path.join(root, "public", "main.pdf")
-// Must match the import in src/hooks/useDownloadCV.js
+// Must match the imports in src/hooks/useDownloadCV.js
 const sitePdf = path.join(root, "src", "assets", "CV - Christopher Aponte.pdf")
+const siteSpanishPdf = path.join(root, "src", "assets", "CV - Christopher Aponte (ES).pdf")
+
+const SITE_ROLE = "fullstack"
 
 const publish = process.argv.includes("--publish")
 const rel = (file) => path.relative(root, file)
 
-const loadData = async () => {
-    const server = await createServer({
-        root,
-        configFile: false,
-        logLevel: "error",
-        appType: "custom",
-        server: { middlewareMode: true, hmr: false, ws: false },
-        optimizeDeps: { noDiscovery: true, include: [] }
-    })
+const renderSiteCv = (data, lang) => renderRoleCv(resolveRole(SITE_ROLE, data, lang), data, lang)
+
+const buildSpanishPdf = async (data) => {
+    const workDir = await mkdtemp(path.join(os.tmpdir(), "cv-es-"))
     try {
-        return await server.ssrLoadModule("/src/data.js")
+        const source = path.join(workDir, "cv-es.tex")
+        await writeFile(source, renderSiteCv(data, "es"), "utf8")
+        await compileTexToPdf(source, siteSpanishPdf)
     } finally {
-        await server.close()
+        await rm(workDir, { recursive: true, force: true })
     }
 }
 
 try {
+    const data = await loadData(root)
+
     // 1. LaTeX source (CRLF, like the rest of the repo on Windows)
-    const tex = renderCv(await loadData()).replace(/\r?\n/g, "\r\n")
+    const tex = renderSiteCv(data, "en").replace(/\r?\n/g, "\r\n")
     const previous = await readFile(texFile, "utf8").catch(() => null)
     if (previous === tex) {
         console.log(`✔ ${rel(texFile)} already up to date`)
@@ -58,10 +64,13 @@ try {
     const engine = await compileTexToPdf(texFile, localPdf)
     console.log(`✔ ${rel(localPdf)} compiled with ${engine}`)
 
-    // 3. PDF served by the "Download CV" button
+    // 3. PDFs served by the "Download CV" button, one per language
     if (publish) {
         await copyFile(localPdf, sitePdf)
-        console.log(`✔ ${rel(sitePdf)} replaced (rebuild/deploy the site to publish it)`)
+        console.log(`✔ ${rel(sitePdf)} replaced`)
+        await buildSpanishPdf(data)
+        console.log(`✔ ${rel(siteSpanishPdf)} replaced`)
+        console.log("Rebuild/deploy the site to publish them")
     }
 } catch (error) {
     console.error(`✖ ${error.message}`)
