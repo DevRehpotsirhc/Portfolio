@@ -235,10 +235,8 @@ export const technicalSkills = {
         ["Python", "python", "#FDE68A", "#306998"],
         ["Django REST framework", "django", "#BBF7D0", "#166534"],
         ["PHP", "php", "#C7D2FE", "#4338CA"],
-        ["Composer", "composer", "#FDE68A", "#885630"],
         ["C#", "csharp", "#D8B4FE", "#7E22CE"],
         [".NET Framework", "dotnet", "#C4B5FD", "#6D28D9"],
-        ["Visual Basic", "visualbasic", "#DDD6FE", "#7C3AED"],
         ["MongoEngine", "mongodb", "#86EFAC", "#166534"],
         ["JWT", "jwt", "#CBD5E1", "#334155"],
         ["Swagger", "swagger", "#D9F99D", "#65A30D"]
@@ -276,7 +274,6 @@ export const technicalSkills = {
     ],
     Testing: [
         ["PyTest", "pytest", "#99F6E4", "#0F766E"],
-        ["PHPUnit", "phpunit", "#C7D2FE", "#3C5A99"],
         ["Selenium", "selenium", "#86EFAC", "#15803D"],
         ["Playwright", "playwright", "#A7F3D0", "#047857"],
         ["Storybook", "storybook", "#FDA4AF", "#E11D48"],
