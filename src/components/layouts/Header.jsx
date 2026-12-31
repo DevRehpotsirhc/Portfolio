@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react"
 import { Button } from "../ui/Button"
 import { Toggle } from "../ui/Toggle"
 import { useDownloadCV } from "../../hooks/useDownloadCV"
-import { contact, profile, ui, whatsappHref } from "../../data"
+import { useContent } from "../../hooks/useContent"
 import { usePresence } from "../../hooks/usePresence"
 import { useScrollSpy } from "../../hooks/useScrollSpy"
 import { scrollToSection } from "../../hooks/scrollToSection"
@@ -13,6 +13,7 @@ import { scrollToSection } from "../../hooks/scrollToSection"
 
 
 export const Header = ({ about = "", experience = "", skills = "", projects = "", className = "", showHeader = false }) => {
+    const { contact, profile, ui, whatsappHref } = useContent()
     const [open, setOpen] = useState(false)
     const menuPresence = usePresence(open, 150)
     const activeSection = useScrollSpy(["about", "experience", "skills", "projects"])
@@ -164,7 +165,7 @@ export const Header = ({ about = "", experience = "", skills = "", projects = ""
 
                         {links.map((link) => (
                             <a
-                                key={link.name}
+                                key={link.href}
                                 href={link.href}
                                 onClick={(e) => {
                                     e.preventDefault()
@@ -210,7 +211,7 @@ export const Header = ({ about = "", experience = "", skills = "", projects = ""
                         </span>
                         {links.map((link) => (
                             <a
-                                key={link.name}
+                                key={link.href}
                                 href={link.href}
                                 onClick={(e) => {
                                     e.preventDefault()

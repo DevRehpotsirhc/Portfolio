@@ -6,16 +6,16 @@ import { CodeXml, HeartHandshake, Languages as LanguagesIcon } from "lucide-reac
 import { TechnicalSkills } from "./TechnicalSkills"
 import { SoftSkills } from "./SoftSkills"
 import { Languages } from "./Languages"
-import { ui } from "../../data"
+import { useContent } from "../../hooks/useContent"
 import { onBeforeSectionScroll, setScrollTarget } from "../../hooks/scrollToSection"
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 // The first tab is the one shown by default
 const tabs = [
-    { id: "technical", label: ui.skills.technical.title, icon: CodeXml, Panel: TechnicalSkills },
-    { id: "soft", label: ui.skills.soft.title, icon: HeartHandshake, Panel: SoftSkills },
-    { id: "languages", label: ui.skills.languages.title, icon: LanguagesIcon, Panel: Languages }
+    { id: "technical", icon: CodeXml, Panel: TechnicalSkills },
+    { id: "soft", icon: HeartHandshake, Panel: SoftSkills },
+    { id: "languages", icon: LanguagesIcon, Panel: Languages }
 ]
 
 const lastIndex = tabs.length - 1
@@ -32,6 +32,7 @@ const prefersReducedMotion = () =>
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export const Skills = () => {
+    const { ui } = useContent()
     const [activeIndex, setActiveIndex] = useState(0)
     const [pinned, setPinned] = useState(false)
     const [panelHeight, setPanelHeight] = useState(null)
@@ -271,7 +272,7 @@ export const Skills = () => {
                             }`}
                         >
                             <Icon className="size-5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-                            <span className="text-center leading-tight">{tab.label}</span>
+                            <span className="text-center leading-tight">{ui.skills[tab.id].title}</span>
                         </button>
                     )
                 })}

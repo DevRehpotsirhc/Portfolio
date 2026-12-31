@@ -1,14 +1,12 @@
-import { useMemo, useRef } from "react"
+import { useRef } from "react"
 import { useInView } from "../../hooks/useInView"
 import { Card } from "../ui/Card"
-import { portfolioLanguages as languagesData, ui } from "../../data"
+import { useContent } from "../../hooks/useContent"
 
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"]
-const t = ui.skills.languages
-
 /* How many CEFR steps are reached: native speakers fill the whole scale */
 const stepsReached = (language) => {
-    if (/native/i.test(language.level)) return CEFR.length
+    if (/nativ[eo]/i.test(language.level)) return CEFR.length
     const index = CEFR.indexOf(String(language.level).toUpperCase())
     return index >= 0 ? index + 1 : Math.round((language.proficiency || 0) * CEFR.length)
 }
@@ -20,7 +18,8 @@ const descriptorOf = (language) => {
 }
 
 export const Languages = ({ showTitle = true }) => {
-    const languages = useMemo(() => languagesData, [])
+    const { portfolioLanguages: languages, ui } = useContent()
+    const t = ui.skills.languages
     const listRef = useRef(null)
     const inView = useInView(listRef)
 
@@ -31,12 +30,12 @@ export const Languages = ({ showTitle = true }) => {
             <div ref={listRef} className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {languages.map((language) => {
                     const reached = stepsReached(language)
-                    const isNative = reached === CEFR.length && /native/i.test(language.level)
+                    const isNative = reached === CEFR.length && /nativ[eo]/i.test(language.level)
                     const descriptor = descriptorOf(language)
 
                     return (
                         <Card
-                            key={language.language}
+                            key={language.flag}
                             data-native={isNative}
                             className="language-card overflow-hidden rounded-xl bg-slate-50/80 p-5 dark:bg-dark/40"
                         >

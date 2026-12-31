@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Alert } from "../ui/Alert"
 import { useProjectModalPreview } from "../../hooks/useProjectModalPreview"
-import { extraStackAreas, technicalSkills, ui } from "../../data"
+import { extraStackAreas, technicalSkills } from "../../data"
+import { useContent } from "../../hooks/useContent"
 
-const t = ui.projects
 const SWIPE_THRESHOLD_PX = 40
 
 const sectionTitleStyles = "mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-medium-500 dark:text-secundary-300"
@@ -58,6 +58,7 @@ const StackItem = ({ name }) => {
 }
 
 const PreviewArrow = ({ direction, onClick }) => {
+    const t = useContent().ui.projects
     const isNext = direction === "next"
     const Icon = isNext ? ChevronRight : ChevronLeft
 
@@ -79,6 +80,8 @@ const PreviewArrow = ({ direction, onClick }) => {
 }
 
 export const ProjectModalContent = ({ project }) => {
+    const { areaLabel, ui } = useContent()
+    const t = ui.projects
     const [showPrivateAlert, setShowPrivateAlert] = useState(false)
     const { previewData, handlePreview, getPreviewFigureStyle } = useProjectModalPreview(project?.id)
     const thumbnailRefs = useRef([])
@@ -140,7 +143,7 @@ export const ProjectModalContent = ({ project }) => {
                     <dl className="divide-y divide-slate-300/80 border-y border-slate-300/80 dark:divide-slate-700/70 dark:border-slate-700/70">
                         {groupStackByArea(project.stack).map(([area, items]) => (
                             <div key={area} className="grid gap-x-4 gap-y-2 py-3 sm:grid-cols-[9rem_1fr]">
-                                <dt className="text-sm sm:leading-7 text-slate-600 dark:text-slate-400">{area}</dt>
+                                <dt className="text-sm sm:leading-7 text-slate-600 dark:text-slate-400">{areaLabel(area)}</dt>
                                 <dd>
                                     <ul className="flex flex-wrap gap-x-5 gap-y-2.5">
                                         {items.map((name) => <StackItem key={name} name={name} />)}
@@ -195,7 +198,7 @@ export const ProjectModalContent = ({ project }) => {
                                     <img
                                         ref={(element) => { thumbnailRefs.current[index] = element }}
                                         src={image}
-                                        alt={`${project.name} collection ${index + 1}`}
+                                        alt={`${project.name} ${t.imageAlt.collection} ${index + 1}`}
                                         loading="lazy"
                                         onClick={(event) => handlePreview("toggle", { image, index, event })}
                                         onContextMenu={(event) => event.preventDefault()}
@@ -252,7 +255,7 @@ export const ProjectModalContent = ({ project }) => {
                 <div
                     role="dialog"
                     aria-modal="true"
-                    aria-label="Expanded project image"
+                    aria-label={t.expandedImageLabel}
                     onClick={() => handlePreview("close")}
                     className={`fixed inset-0 z-110 transition-colors duration-200 ease-in-out ${
                         previewData.visible ? "bg-black/85 opacity-100" : "bg-black/0 opacity-0"
@@ -287,7 +290,7 @@ export const ProjectModalContent = ({ project }) => {
                     >
                         <img
                             src={previewData.image}
-                            alt={`${project.name} expanded view`}
+                            alt={`${project.name} ${t.imageAlt.expanded}`}
                             decoding="async"
                             draggable="false"
                             className="h-full w-full object-contain"

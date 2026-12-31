@@ -1,9 +1,9 @@
 import { Contact } from "./Contact"
-import { ui } from "../../data"
-
-const t = ui.footer
+import { useContent } from "../../hooks/useContent"
 
 export const Footer = () => {
+    const t = useContent().ui.footer
+
     return (
         <footer style={{ "--render-estimate": "700px" }} className="defer-render relative bg-white/80 dark:bg-dark/60 py-10 w-full flex flex-col items-center justify-center gap-5 mt-5 border-t-slate-200 dark:border-t-dark">
             <section className="sm:mt-8 relative w-[90svw] max-w-5xl text-xs leading-relaxed text-slate-600 dark:text-slate-400 text-left">

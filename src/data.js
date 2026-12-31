@@ -45,13 +45,20 @@ export const contact = {
     }
 }
 
-export const whatsappHref = `https://wa.me/${contact.whatsapp.phone}?text=${encodeURIComponent(contact.whatsapp.message)}`
+export const buildWhatsappHref = ({ whatsapp }) => `https://wa.me/${whatsapp.phone}?text=${encodeURIComponent(whatsapp.message)}`
+
+export const whatsappHref = buildWhatsappHref(contact)
 
 /* ------------------------------------------------------------------ */
-/* General UI text                                                    */
+/* General UI text. Spanish (/es/): src/i18n/es.js                    */
 /* ------------------------------------------------------------------ */
 export const ui = {
+    // Browser tab title: keep it equal to <title> in index.html
+    pageTitle: "Christopher Aponte | Fullstack Developer & Desarrollador Web",
     darkModeTitle: "Darkmode",
+    // Link to the other language of the site
+    languageLink: { title: "Ver en español", href: "/es/", lang: "es" },
+    close: { title: "Close", modal: "Close modal", alert: "Close alert" },
     welcome: {
         scrollMore: "More"
     },
@@ -111,6 +118,8 @@ export const ui = {
         slideDotLabel: "Show image {n} of {total}",
         modalFallbackTitle: "Project",
         modalAriaLabel: "Project details",
+        expandedImageLabel: "Expanded project image",
+        imageAlt: { slide: "slide", collection: "collection", expanded: "expanded view", preview: "preview" },
         sections: {
             stack: "Stack",
             highlights: "Highlights",
@@ -159,7 +168,7 @@ export const experience = {
             { value: "7+", label: "Internal tools developed", detail: "Inventory, OCR, network & status bots, scraping" },
             { value: "3+", label: "Revamped applications", detail: "Functionalities, interfaces, and performance" }
         ],
-        // Only entries with a `cv` block appear in the CV (npm run cv)
+        // CV: the period is used by every CV; the texts of the site CVs are in scripts/cv/roles.js
         cv: {
             position: "Full Stack Developer",
             company: "Expertos Consulting",
@@ -365,16 +374,10 @@ export const projects = {
 }
 
 /* ------------------------------------------------------------------ */
-/* CV (public/main.tex)                                               */
-/* Run `npm run cv` to regenerate public/main.tex from this file.     */
-/* The CV also reuses data defined above:                             */
-/*   - contact.email / contact.whatsapp.phone -> header               */
-/*   - experience entries that have a `cv` block                      */
-/*   - technicalSkills (via cv.skills)                                */
-/*   - softSkills (names, in order)                                   */
-/*   - languages (sorted by proficiency, using cvLevel)               */
-/* Plain text only: LaTeX special characters (&, #, %, _...) are      */
-/* escaped automatically.                                             */
+/* General CV (Full Stack & Data Science), used by renderCv.js.        */
+/* The CVs of the site and of each role are written in                */
+/* scripts/cv/roles.js; from here they only take the full name and    */
+/* the education dates (plus contact, periods and languages above).   */
 /* ------------------------------------------------------------------ */
 export const cv = {
     fullName: "Christopher Jose Aponte Ovalles",

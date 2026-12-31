@@ -968,6 +968,19 @@ html.dark {
   mix-blend-mode: normal;
 }
 
+/* ---------- Language switch: the button stays out of the page fade ---------- */
+.switching-language .language-link {
+  view-transition-name: language-link;
+}
+
+::view-transition-old(language-link) {
+  display: none;
+}
+
+::view-transition-new(language-link) {
+  animation: none;
+}
+
 /* ---------- Reduced motion: keep state changes, drop travel ---------- */
 @media (prefers-reduced-motion: reduce) {
   .hero-gear,

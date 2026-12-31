@@ -2,7 +2,8 @@ import { useState } from "react"
 import { Card } from "../ui/Card"
 import { Modal } from "../ui/Modal"
 import { Reveal } from "../ui/Reveal"
-import { technicalSkills, ui } from "../../data"
+import { technicalSkills } from "../../data"
+import { useContent } from "../../hooks/useContent"
 
 const getAssetUrl = (fileName) => new URL(`../../assets/${fileName}.svg`, import.meta.url).href
 
@@ -20,9 +21,9 @@ const technicalCatalog = Object.fromEntries(
 const technicalMain = technicalCatalog.Main
 const technicalCategories = Object.entries(technicalCatalog).filter(([groupName]) => groupName !== "Main")
 
-const t = ui.skills.technical
-
 export const TechnicalSkills = ({ showTitle = true }) => {
+    const { areaLabel, ui } = useContent()
+    const t = ui.skills.technical
     const [isModalOpen, setIsModalOpen] = useState(false)
 
     const closeModal = () => setIsModalOpen(false)
@@ -91,7 +92,7 @@ export const TechnicalSkills = ({ showTitle = true }) => {
             >
                 {technicalCategories.map(([groupName, stack]) => (
                     <section key={groupName}>
-                        <h5 className="mb-3 text-sm font-semibold uppercase tracking-[0.15em] text-slate-700 dark:text-slate-200">{groupName}</h5>
+                        <h5 className="mb-3 text-sm font-semibold uppercase tracking-[0.15em] text-slate-700 dark:text-slate-200">{areaLabel(groupName)}</h5>
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                             {stack.map(({ name, iconPath, colors, keepOriginalColors }) => (
                                 <Card

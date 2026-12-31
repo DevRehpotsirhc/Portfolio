@@ -2,8 +2,9 @@ import { Contact } from "./Contact"
 import { ChevronsDown, Sun, Moon } from "lucide-react"
 import { Tag } from "../ui/Tag"
 import { Toggle } from "../ui/Toggle"
+import { LanguageLink } from "../ui/LanguageLink"
 import { useDarkmodeContext } from "../../context/DarkmodeContext"
-import { profile, ui } from "../../data"
+import { useContent } from "../../hooks/useContent"
 import { useEffect, useRef } from "react"
 import { useReducedMotion } from "../../hooks/useReducedMotion"
 
@@ -44,6 +45,7 @@ const useMeshedGears = (mainRef, smallRef) => {
 }
 
 export const Welcome = ({ contactRef, redirectUrl }) => {
+    const { profile, ui } = useContent()
     const [darkMode, setDarkMode] = useDarkmodeContext();
     const mainGearRef = useRef(null)
     const smallGearRef = useRef(null)
@@ -65,7 +67,8 @@ export const Welcome = ({ contactRef, redirectUrl }) => {
                 </div>
                 <section className="absolute text-dark dark:text-white inset-0 flex flex-col items-start min-[700px]:items-center justify-center p-2 min-[320px]:p-5 min-[400px]:pt-12 min-[700px]:p-12 size-full h-svh w-full overflow-y-auto overflow-x-hidden">
                     <div className="flex relative min-[700px]:h-20 w-full max-w-250 items-end-safe align-middle">
-                        <article className="absolute -top-10 right-0 min-[700px]:right-5 z-50">
+                        <article className="absolute -top-10 right-0 min-[700px]:right-5 z-50 flex items-center gap-3">
+                            <LanguageLink />
                             <Toggle
                                 inactiveStyle="bg-dark!"
                                 activeIcon={<Sun className="text-amber-300 stroke-[2.8px]" />}

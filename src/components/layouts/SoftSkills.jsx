@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Card } from "../ui/Card"
 import { Reveal } from "../ui/Reveal"
-import { softSkills as softSkillsData, ui } from "../../data"
+import { useContent } from "../../hooks/useContent"
 
 const SoftSkillCard = ({ name, content }) => {
     const Icon = content.icon
@@ -61,7 +61,8 @@ const SoftSkillCard = ({ name, content }) => {
 }
 
 export const SoftSkills = ({ showTitle = true }) => {
-    const softSkills = useMemo(() => Object.entries(softSkillsData), [])
+    const { softSkills: softSkillsData, ui } = useContent()
+    const softSkills = Object.entries(softSkillsData)
 
     return (
         <article className="game-panel rounded-2xl bg-white/80 p-5 backdrop-blur-sm dark:bg-dark/30">
@@ -73,7 +74,7 @@ export const SoftSkills = ({ showTitle = true }) => {
 
             <div className="grid grid-cols-2 gap-3 max-[324.98px]:grid-cols-1 xl:grid-cols-3">
                 {softSkills.map(([name, content], index) => (
-                    <Reveal key={name} className="flex" delay={Math.min(index * 60, 300)}>
+                    <Reveal key={index} className="flex" delay={Math.min(index * 60, 300)}>
                         <SoftSkillCard name={name} content={content} />
                     </Reveal>
                 ))}

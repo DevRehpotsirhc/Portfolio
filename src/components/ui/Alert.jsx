@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AlertTriangle, X } from "lucide-react"
 import { usePresence } from "../../hooks/usePresence"
+import { useContent } from "../../hooks/useContent"
 
 const infoStyles = "border-medium-700 bg-medium-500/90 text-white shadow-medium-500/25 dark:border-secundary-800 dark:bg-secundary-600/90 dark:text-secundary-50 dark:shadow-secundary-500/25"
 
@@ -11,6 +12,7 @@ export const Alert = ({
     message,
     autoCloseMs = 2800
 }) => {
+    const { ui } = useContent()
     const timerRef = useRef(null)
     const { mounted, state } = usePresence(isOpen, 160)
     const startedAtRef = useRef(null)
@@ -113,7 +115,7 @@ export const Alert = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Close alert"
+                        aria-label={ui.close.alert}
                         className="inline-flex size-7 items-center justify-center rounded-lg border border-current/20 bg-white/40 transition-colors hover:bg-white/60 dark:bg-black/20 dark:hover:bg-black/35 cursor-pointer"
                     >
                         <X className="size-4" />

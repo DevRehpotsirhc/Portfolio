@@ -3,14 +3,12 @@ import { Modal } from "../ui/Modal"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { ArrowControlButton } from "../ui/ArrowControlButton"
 import { ProjectModalContent } from "./ProjectModalContent"
-import { projects as projectsData, ui } from "../../data"
+import { useContent } from "../../hooks/useContent"
 
 const AUTO_SLIDE_SECONDS = 6
 const SWIPE_THRESHOLD_PX = 48
 
-const t = ui.projects
-
-const projectEntries = Object.entries(projectsData).map(([name, config]) => ({
+const buildProjectEntries = (projects) => Object.entries(projects).map(([name, config]) => ({
     ...config,
     name,
     slides: Object.entries(config.slides).map(([image, description], index) => ({
@@ -41,6 +39,9 @@ const ProjectNavButton = ({ direction, label, ariaLabel, onClick }) => {
 }
 
 export const Projects = () => {
+    const { projects, ui } = useContent()
+    const t = ui.projects
+    const projectEntries = useMemo(() => buildProjectEntries(projects), [projects])
     const sectionRef = useRef(null)
     const touchStartRef = useRef({ x: 0, y: 0 })
     const preventOpenOnClickRef = useRef(false)
@@ -64,6 +65,8 @@ export const Projects = () => {
     const currentSlideIndex = slideByProject[selected.id] ?? 0
     const currentSlide = selected.slides[currentSlideIndex]
     const isModalOpen = Boolean(selectedProject)
+    // By id, so an open modal follows a language change
+    const modalProject = projectEntries.find(({ id }) => id === shownProject?.id)
 
     // Previous slide stays underneath while the new one fades in, so there is never a blank frame.
     const [imageLayers, setImageLayers] = useState({ current: currentSlide.image, previous: null })
@@ -76,7 +79,7 @@ export const Projects = () => {
 
     const progressText = useMemo(() => {
         return `${projectIndex + 1} / ${projectEntries.length}`
-    }, [projectIndex])
+    }, [projectIndex, projectEntries.length])
 
     useEffect(() => {
         const element = sectionRef.current
@@ -174,7 +177,7 @@ export const Projects = () => {
             observer.disconnect()
             cancelIdle(idleHandle)
         }
-    }, [])
+    }, [projectEntries])
 
     useEffect(() => {
         if (isAutoSlidePaused || !isSectionVisible || !isWindowFocused || isModalOpen) {
@@ -409,7 +412,7 @@ export const Projects = () => {
                             <img
                                 key={currentSlide.image}
                                 src={currentSlide.image}
-                                alt={`${selected.name} slide ${currentSlideIndex + 1}`}
+                                alt={`${selected.name} ${t.imageAlt.slide} ${currentSlideIndex + 1}`}
                                 className="slide-image-in absolute inset-0 h-full w-full object-cover opacity-85"
                                 loading="lazy"
                                 decoding="async"
@@ -508,7 +511,7 @@ export const Projects = () => {
                                     data-active={isActive ? "true" : "false"}
                                     className="game-card group relative mb-1.5 min-h-24 w-full shrink-0 overflow-hidden rounded-xl text-left cursor-pointer"
                                 >
-                                    <img src={slide.image} alt={`${project.name} preview`} className="absolute inset-0 h-full w-full object-cover transition-[scale] duration-500 group-hover:scale-105" loading="lazy" />
+                                    <img src={slide.image} alt={`${project.name} ${t.imageAlt.preview}`} className="absolute inset-0 h-full w-full object-cover transition-[scale] duration-500 group-hover:scale-105" loading="lazy" />
                                     <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/30 to-black/70" />
                                     <div className="relative flex h-full flex-col justify-between p-3 text-slate-100">
                                         <h4 className="text-sm font-semibold leading-tight">{project.name}</h4>
@@ -548,11 +551,11 @@ export const Projects = () => {
             <Modal
                 isOpen={isModalOpen}
                 onClose={closeProjectDetails}
-                title={shownProject?.name || t.modalFallbackTitle}
-                subtitle={shownProject?.category || ""}
+                title={modalProject?.name || t.modalFallbackTitle}
+                subtitle={modalProject?.category || ""}
                 ariaLabel={t.modalAriaLabel}
             >
-                <ProjectModalContent project={shownProject} />
+                <ProjectModalContent project={modalProject} />
             </Modal>
         </section>
     )

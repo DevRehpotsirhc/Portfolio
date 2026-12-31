@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { useClickOutside } from "../../hooks/useClickOutside"
 import { usePresence } from "../../hooks/usePresence"
+import { useContent } from "../../hooks/useContent"
 
 const overlayBaseStyles = "fixed inset-0 z-100 flex items-center justify-center bg-slate-950/70 p-3 sm:p-6 backdrop-blur-sm"
 const panelBaseStyles = "game-panel max-h-[88svh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-background-light px-4 pb-4 pt-0 dark:bg-background-dark sm:px-6 sm:pb-6 sm:pt-0"
@@ -20,6 +21,7 @@ export const Modal = ({
     headerClassName = "",
     contentClassName = ""
 }) => {
+    const { ui } = useContent()
     const panelRef = useRef(null)
     const { mounted, state } = usePresence(isOpen, 180)
 
@@ -69,8 +71,8 @@ export const Modal = ({
 
                     <button
                         type="button"
-                        title="Close"
-                        aria-label="Close modal"
+                        title={ui.close.title}
+                        aria-label={ui.close.modal}
                         onClick={onClose}
                         className="inline-flex size-9 min-w-9 min-h-9 shrink-0 grow-0 items-center justify-center rounded-lg border border-b-4 border-slate-300 border-b-slate-400 bg-white text-slate-600 transition-[translate,border-width,background-color] duration-200 hover:-translate-y-0.5 hover:bg-danger-500 hover:border-danger-600 hover:text-white active:translate-y-0.5 active:border-b-2 active:duration-75 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-danger-600 dark:hover:border-danger-700 cursor-pointer"
                     >

@@ -3,9 +3,10 @@ import { useDarkmodeContext } from "../../context/DarkmodeContext";
 import { useDownloadCV } from "../../hooks/useDownloadCV";
 import { Button } from "../ui/Button";
 import { Toggle } from "../ui/Toggle"
-import { contact, whatsappHref } from "../../data"
+import { useContent } from "../../hooks/useContent"
 
 export const Contact = () => {
+    const { contact, whatsappHref } = useContent()
     const [darkMode, setDarkMode] = useDarkmodeContext();
 
     const handleDownloadCV = useDownloadCV()

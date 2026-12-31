@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { companies as companiesData, ui } from "../../data"
+import { companies as companiesData } from "../../data"
+import { useContent } from "../../hooks/useContent"
 
 const normalizeCompanies = (data) => {
     if (!data || typeof data !== "object") {
@@ -43,6 +44,7 @@ const CompanyLogo = ({ company }) => {
 }
 
 export const CompaniesMarquee = ({ data = companiesData }) => {
+    const { ui } = useContent()
     const [viewportWidth, setViewportWidth] = useState(1920)
     const companies = normalizeCompanies(data)
 

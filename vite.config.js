@@ -12,6 +12,15 @@ const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(file
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: '/',
+  // One HTML per language: / (English) and /es/ (Spanish)
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.join(dirname, 'index.html'),
+        es: path.join(dirname, 'es/index.html')
+      }
+    }
+  },
   // Listen on every network interface, so `npm run dev` / `npm run preview` can be opened
   // from other devices on the local network (phone, tablet) through this PC's IP.
   server: {

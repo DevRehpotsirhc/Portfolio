@@ -2,7 +2,8 @@ import { useRef } from "react"
 import { Tag } from "../ui/Tag"
 import { Reveal } from "../ui/Reveal"
 import { useScrollProgress } from "../../hooks/useScrollProgress"
-import { experience, companies, ui } from "../../data"
+import { companies } from "../../data"
+import { useContent } from "../../hooks/useContent"
 
 const normalizeTimeline = (data) => {
     if (!data || typeof data !== "object") {
@@ -22,8 +23,9 @@ const logoByCompany = Object.fromEntries(
     Object.values(companies || {}).map((company) => [company.name, company.image])
 )
 
-export const ExperienceTimeline = ({ data = experience }) => {
-    const experiences = normalizeTimeline(data)
+export const ExperienceTimeline = ({ data }) => {
+    const { experience, ui } = useContent()
+    const experiences = normalizeTimeline(data ?? experience)
     const trackRef = useRef(null)
     useScrollProgress(trackRef)
 
