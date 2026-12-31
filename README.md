@@ -26,18 +26,18 @@ if __name__ == '__main__':
 | UI          | React 19, Tailwind CSS 4, lucide-react                                |
 | Build       | Vite (rolldown-vite)                                                  |
 | Testing     | Vitest (unit + browser), Storybook 10 with interaction and a11y tests |
-| CV          | LaTeX generated from `src/data.js`                                    |
+| CV          | LaTeX generated from `scripts/cv/roles.js`                                    |
 | SEO         | Meta tags, Open Graph / Twitter Card, JSON-LD, sitemap and robots     |
 | Deploy      | GitHub Pages (`gh-pages`)                                             |
 
 ## Features
 
-- **Single source of content:** every text of the site and the CV comes from `src/data.js`.
+- **Single source of content:** the texts of the site come from `src/data.js`, and those of the CVs from `scripts/cv/roles.js`.
 - **Projects carousel:** autoplay, image pager with dots, keyboard arrows and swipe, plus **Previous / Next** buttons to jump between projects.
 - **Project modal:** description, stack, highlights, links and an image collage. Clicking an image opens an expanded view where you can move between images with the on-screen arrows, the `←` / `→` keys or a swipe on mobile; a counter shows the current position and `Escape` closes only the expanded view.
 - **Motion:** reveal-on-scroll, scroll progress, active section in the header, animated language bars, modal enter/exit transitions and a circular reveal when switching dark mode. All of it respects `prefers-reduced-motion`.
 - **Dark mode** with the system preference as default.
-- **Download CV** button that serves the PDF generated from `src/data.js`.
+- **Download CV** button that serves the PDF in the language of the page.
 
 ## Getting started
 
@@ -60,30 +60,31 @@ npm run preview    # preview the production build
 | `npm run test:unit`       | Runs only the unit tests (data and CV scripts).                                         |
 | `npm run storybook`       | Opens Storybook on port 6006.                                                           |
 | `npm run build-storybook` | Builds a static Storybook.                                                              |
-| **`npm run cv`**          | Regenerates `public/main.tex` from `src/data.js` and compiles it to `public/main.pdf`.  |
-| **`npm run cv-pdf`**      | Same as `cv`, then replaces the PDF downloaded with the site's **Download CV** button.  |
+| **`npm run cv`**          | Generates the English CV: `public/main.tex` and `public/main.pdf`. |
+| **`npm run cv-pdf`**      | Same as `cv`, then replaces both PDFs of the site's **Download CV** button (English and Spanish). |
+| **`npm run cv:roles`**    | Builds one-page CVs per role (`scripts/cv/roles.js`), in English and Spanish, in `Desktop/CVs`. |
 | `npm run deploy`          | Builds and publishes `dist/` to GitHub Pages.                                           |
 
 ## Editing the content
 
-All the text of the site lives in **`src/data.js`** (profile, contact, experience, skills, languages, UI labels). Each project's content lives next to its images in `src/assets/projects/<Name>/<Name>.js`, and `data.js` decides which projects are shown and in what order.
+All the text of the site lives in **`src/data.js`** (profile, contact, experience, skills, languages, UI labels). The Spanish version (`/es/`) uses the same content with the texts of **`src/i18n/es.js`** on top; its meta tags are in `es/index.html`. When you change a text in English, change it there too.
+
+Each project's content lives next to its images in `src/assets/projects/<Name>/<Name>.js`, and `data.js` decides which projects are shown and in what order.
 
 ## CV generation
 
-The CV is no longer edited by hand: it is generated from the same data as the website, so both always say the same thing.
+The CV is generated, not edited by hand. The site offers the same one-page Full Stack CV in English (`/`) and Spanish (`/es/`).
 
-1. Edit `src/data.js`:
-   - `cv` block: full name, headline, location, summary, education, certifications, projects and achievements.
-   - `experience`: only entries with a `cv` block (position, company, period, bullets) appear in the CV.
-   - `technicalSkills`: the CV uses the categories listed in `cv.skills.categories`, with the renames in `cv.skills.rename` and without the skills in `cv.skills.omit`.
-   - `softSkills` and `languages` (`cvLevel` is the text printed in the CV; `showInPortfolio: false` keeps a language only in the CV).
-   - Email and phone come from `contact`.
+1. Edit the texts:
+   - `scripts/cv/roles.js`: every text is a pair `[English, Spanish]`, so both versions stay in step. The CV of the site is the `fullstack` role; bullets, projects and certifications are shared with the other roles.
+   - `src/data.js`: full name, contact, dates and languages.
    - Write plain text: LaTeX special characters (`&`, `#`, `%`, `_`...) are escaped automatically.
 2. Run one of the commands:
 
 ```bash
 npm run cv       # public/main.tex + public/main.pdf (local preview)
-npm run cv-pdf   # also updates src/assets/CV - Christopher Aponte.pdf (Download CV button)
+npm run cv-pdf   # also updates both CVs of the Download CV button: src/assets/CV - Christopher Aponte.pdf
+                 # and CV - Christopher Aponte (ES).pdf
 ```
 
 3. After `cv-pdf`, rebuild/deploy the site (`npm run deploy`) so visitors get the new PDF.
@@ -108,6 +109,7 @@ The site is a single-page React app, so everything search engines and social net
 - Open Graph and Twitter Card tags with a 1200×630 preview image (`public/og-image.png`) for link previews on LinkedIn, WhatsApp, X, Slack...
 - JSON-LD structured data (`WebSite`, `ProfilePage` and `Person` with job title, location, skills and profile links).
 - A `<noscript>` summary for crawlers and visitors without JavaScript.
+- English and Spanish search terms in the title, description, JSON-LD and the texts of each version (`/` and `/es/`). Google ignores `<meta name="keywords">`.
 - `public/sitemap.xml` and `public/robots.txt`.
 
 When the content changes:
@@ -122,24 +124,29 @@ When the content changes:
 
 ```text
 index.html               Meta tags, Open Graph, JSON-LD (SEO)
+es/index.html            Same, for the Spanish version (/es/)
 public/og-image.png      Social preview image
 public/sitemap.xml       Sitemap for search engines
 public/robots.txt        Crawler rules
 public/main.tex          CV source (generated by npm run cv)
 scripts/build-cv.js      npm run cv / cv-pdf
-scripts/cv/              LaTeX template (renderCv.js) and PDF compiler (compilePdf.js)
-src/data.js              All site and CV content
+scripts/cv/              CV texts (roles.js), LaTeX template (renderRoleCv.js) and PDF compiler (compilePdf.js)
+src/data.js              All site content (English)
+src/i18n/es.js           Spanish texts of the site
+src/content.js           Content of the site in both languages
+src/techCatalog.js       Technologies with their icon and colours, grouped by area
+src/context/             Dark mode and language (switches between / and /es/ without reloading)
 src/assets/projects/     Project content and screenshots
 src/components/layouts/  Page sections
 src/components/ui/       Reusable UI components
-src/hooks/               Dark mode, scroll spy, reveal-on-scroll, image preview, CV download...
+src/hooks/               Scroll spy, reveal-on-scroll, swipes, image preview, CV download...
 src/stories/             Storybook stories and interaction tests
 tests/reporter.js        HTML test report generator
 ```
 
 # Summary (CV Type)
 
-> This summary mirrors the CV generated from `src/data.js`.
+> A longer version of the CV offered on the site (`scripts/cv/roles.js`).
 
 **Christopher José Aponte Ovalles** · Full Stack Developer · Bogotá D.C., Colombia
 
