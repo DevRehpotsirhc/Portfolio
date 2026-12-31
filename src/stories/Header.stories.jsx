@@ -15,7 +15,7 @@ export default {
 export const Default = () => {
     return (
         <div className="absolute size-full bg-background-light pt-20 px-10 dark:bg-background-dark">
-            <Header />
+            <Header showHeader />
         </div>
     )
 
@@ -24,7 +24,7 @@ export const Default = () => {
 export const Content = () => {
     return (
         <div className="sticky size-full min-h-dvh bg-background-light px-10 dark:bg-background-dark">
-            <Header />
+            <Header showHeader />
             <p className="text-black dark:text-slate-400 m-auto max-w-300">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Omnis facere repellendus voluptatum beatae, delectus velit aut incidunt optio eos, illo iusto, tempora dolore obcaecati labore ullam exercitationem adipisci dolor et.
             Inventore magni doloribus quibusdam minima quae. Pariatur omnis officiis rem nostrum suscipit eos mollitia accusamus quibusdam illo temporibus est repudiandae alias, exercitationem architecto ut, molestiae incidunt velit maiores impedit repellendus?
             Commodi soluta accusamus, culpa quibusdam maxime quia expedita illo delectus error vero ullam itaque, odio ex, necessitatibus alias reprehenderit! Assumenda explicabo magnam tempora obcaecati reprehenderit consectetur saepe. Maiores, quos nesciunt!

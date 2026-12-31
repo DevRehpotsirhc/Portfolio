@@ -1,106 +1,42 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { AlertTriangle, X } from "lucide-react"
 import { usePresence } from "../../hooks/usePresence"
 import { useContent } from "../../hooks/useContent"
 
-const infoStyles = "border-medium-700 bg-medium-500/90 text-white shadow-medium-500/25 dark:border-secundary-800 dark:bg-secundary-600/90 dark:text-secundary-50 dark:shadow-secundary-500/25"
+const AUTO_CLOSE_MS = 2800
 
-export const Alert = ({
-    isOpen,
-    onClose,
-    title,
-    message,
-    autoCloseMs = 2800
-}) => {
+const Toast = ({ isOpen, state, onClose, title, message }) => {
     const { ui } = useContent()
-    const timerRef = useRef(null)
-    const { mounted, state } = usePresence(isOpen, 160)
-    const startedAtRef = useRef(null)
-    const [remainingMs, setRemainingMs] = useState(autoCloseMs)
     const [isPaused, setIsPaused] = useState(false)
+    const remainingRef = useRef(AUTO_CLOSE_MS)
+    const close = useEffectEvent(() => onClose())
 
-    const clearTimer = useCallback(() => {
-        if (timerRef.current) {
-            window.clearTimeout(timerRef.current)
-            timerRef.current = null
-        }
-    }, [])
-
-    const scheduleClose = useCallback((delayMs) => {
-        clearTimer()
-
-        if (!isOpen || delayMs <= 0) {
-            onClose?.()
-            return
-        }
-
-        startedAtRef.current = Date.now()
-        timerRef.current = window.setTimeout(() => {
-            onClose?.()
-        }, delayMs)
-    }, [clearTimer, isOpen, onClose])
-
-    const pauseAutoClose = useCallback(() => {
-        if (!isOpen || isPaused) {
-            return
-        }
-
-        setIsPaused(true)
-        clearTimer()
-
-        if (startedAtRef.current) {
-            const elapsed = Date.now() - startedAtRef.current
-            setRemainingMs((prev) => Math.max(prev - elapsed, 0))
-        }
-    }, [clearTimer, isOpen, isPaused])
-
-    const resumeAutoClose = useCallback(() => {
-        if (!isOpen) {
-            return
-        }
-
-        setIsPaused(false)
-    }, [isOpen])
-
+    // Closes by itself; the countdown stops while the pointer or a finger is on it
     useEffect(() => {
-        if (!isOpen) {
-            clearTimer()
-            startedAtRef.current = null
-            setRemainingMs(autoCloseMs)
-            setIsPaused(false)
-            return
-        }
+        if (!isOpen || isPaused) return undefined
 
-        setRemainingMs(autoCloseMs)
-    }, [autoCloseMs, clearTimer, isOpen])
-
-    useEffect(() => {
-        if (!isOpen || isPaused) {
-            return
-        }
-
-        scheduleClose(remainingMs)
-
+        const startedAt = Date.now()
+        const timer = window.setTimeout(() => close(), remainingRef.current)
         return () => {
-            clearTimer()
+            window.clearTimeout(timer)
+            remainingRef.current -= Date.now() - startedAt
         }
-    }, [clearTimer, isOpen, isPaused, remainingMs, scheduleClose])
+    }, [isOpen, isPaused])
 
-    if (!mounted) {
-        return null
-    }
+    const pause = () => setIsPaused(true)
+    const resume = () => setIsPaused(false)
 
     return (
         <div className="pointer-events-none fixed bottom-5 right-4 z-130 w-[min(92vw,24rem)] sm:bottom-6 sm:right-6" role="status" aria-live="polite">
             <article
                 data-state={state}
-                className={`motion-toast pointer-events-auto rounded-2xl border border-b-6 px-4 py-3 shadow-xl backdrop-blur-md ${infoStyles}`}
+                className="motion-toast pointer-events-auto rounded-2xl border border-b-6 border-medium-700 bg-medium-500/90 px-4 py-3 text-white shadow-xl shadow-medium-500/25 backdrop-blur-md dark:border-secundary-800 dark:bg-secundary-600/90 dark:text-secundary-50 dark:shadow-secundary-500/25"
                 role="alert"
-                onMouseEnter={pauseAutoClose}
-                onMouseLeave={resumeAutoClose}
-                onTouchStart={pauseAutoClose}
-                onTouchEnd={resumeAutoClose}
-                onTouchCancel={resumeAutoClose}
+                onMouseEnter={pause}
+                onMouseLeave={resume}
+                onTouchStart={pause}
+                onTouchEnd={resume}
+                onTouchCancel={resume}
             >
                 <div className="flex items-start gap-3">
                     <span className="mt-0.5 inline-flex size-7 items-center justify-center rounded-lg border border-current/20 bg-white/40 dark:bg-black/20">
@@ -116,7 +52,7 @@ export const Alert = ({
                         type="button"
                         onClick={onClose}
                         aria-label={ui.close.alert}
-                        className="inline-flex size-7 items-center justify-center rounded-lg border border-current/20 bg-white/40 transition-colors hover:bg-white/60 dark:bg-black/20 dark:hover:bg-black/35 cursor-pointer"
+                        className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg border border-current/20 bg-white/40 transition-colors hover:bg-white/60 dark:bg-black/20 dark:hover:bg-black/35"
                     >
                         <X className="size-4" />
                     </button>
@@ -124,4 +60,10 @@ export const Alert = ({
             </article>
         </div>
     )
+}
+
+/** Toast at the bottom of the screen. */
+export const Alert = (props) => {
+    const { mounted, state } = usePresence(props.isOpen, 160)
+    return mounted ? <Toast {...props} state={state} /> : null
 }

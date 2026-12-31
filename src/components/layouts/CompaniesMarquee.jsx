@@ -1,102 +1,50 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { companies as companiesData } from "../../data"
 import { useContent } from "../../hooks/useContent"
 
-const normalizeCompanies = (data) => {
-    if (!data || typeof data !== "object") {
-        return []
-    }
+const MIN_SLOT_WIDTH = 120
 
-    return Object.entries(data)
-        .map(([order, item]) => ({
-            order: Number(order),
-            name: item?.name || "",
-            image: item?.image || ""
-        }))
-        .filter((item) => Number.isFinite(item.order) && item.name)
-        .sort((a, b) => b.order - a.order)
-}
+// Newest first
+const companies = Object.values(companiesData).reverse()
 
-const buildMarqueeItems = (companies, minItems = 8) => {
-    if (!companies.length) {
-        return []
-    }
+const DoubleLine = ({ className }) => (
+    <div className={`pointer-events-none absolute inset-x-0 flex flex-col gap-0.5 ${className}`}>
+        <span className="h-px bg-medium-500/70 dark:bg-secundary-300/70" />
+        <span className="h-px bg-medium-500/70 dark:bg-secundary-300/70" />
+    </div>
+)
 
-    const repeated = []
-
-    while (repeated.length < minItems) {
-        repeated.push(...companies)
-    }
-
-    return repeated.slice(0, Math.max(minItems, companies.length))
-}
-
-const CompanyLogo = ({ company }) => {
-    if (!company.image) {
-        return (
-            <span className="rounded-md border border-secundary-500/50 p-1 text-xs font-semibold uppercase tracking-[0.2em] text-secundary-500 dark:border-secundary-300/50 dark:text-secundary-300">
-                {company.name}
-            </span>
-        )
-    }
-
-    return <img src={company.image} alt={company.name} className="block h-10 w-24 object-contain sm:h-11 sm:w-28" />
-}
-
-export const CompaniesMarquee = ({ data = companiesData }) => {
+export const CompaniesMarquee = () => {
     const { ui } = useContent()
-    const [viewportWidth, setViewportWidth] = useState(1920)
-    const companies = normalizeCompanies(data)
+    const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
 
     useEffect(() => {
-        const updateViewportWidth = () => {
-            setViewportWidth(window.innerWidth)
-        }
-
-        updateViewportWidth()
-        window.addEventListener("resize", updateViewportWidth)
-
-        return () => window.removeEventListener("resize", updateViewportWidth)
+        const update = () => setViewportWidth(window.innerWidth)
+        window.addEventListener("resize", update)
+        return () => window.removeEventListener("resize", update)
     }, [])
 
-    const itemsPerSet = useMemo(() => {
-        const minSlotWidth = 120
-        const minVisibleTrack = Math.ceil((viewportWidth * 1.25) / minSlotWidth)
-
-        return Math.max(companies.length * 4, minVisibleTrack)
-    }, [companies.length, viewportWidth])
-
-    const setItems = buildMarqueeItems(companies, itemsPerSet)
-
-    if (!setItems.length) {
-        return null
-    }
+    // Two identical sets, each wider than the screen, make the loop seamless
+    const itemsPerSet = Math.max(companies.length * 4, Math.ceil((viewportWidth * 1.25) / MIN_SLOT_WIDTH))
+    const items = Array.from({ length: itemsPerSet }, (_, index) => companies[index % companies.length])
 
     return (
         <section aria-label={ui.companies.ariaLabel} className="relative my-2 w-full overflow-hidden py-2">
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-0.5">
-                <span className="h-px bg-medium-500/70 dark:bg-secundary-300/70" />
-                <span className="h-px bg-medium-500/70 dark:bg-secundary-300/70" />
-            </div>
-
+            <DoubleLine className="top-0" />
             <div className="overflow-hidden">
                 <div className="company-marquee-track flex w-max items-center">
-                    {[0, 1].map((setIndex) => (
-                        <div key={`set-${setIndex}`} className="company-marquee-set flex items-center gap-0">
-                            {setItems.map((company, index) => (
-                                <div key={`${setIndex}-${company.name}-${index}`} className="flex h-12 w-30 shrink-0 items-center justify-center sm:h-12 sm:w-36">
-                                    <CompanyLogo company={company} />
+                    {[0, 1].map((set) => (
+                        <div key={set} className="company-marquee-set flex items-center gap-0">
+                            {items.map((company, index) => (
+                                <div key={index} className="flex h-12 w-30 shrink-0 items-center justify-center sm:h-12 sm:w-36">
+                                    <img src={company.image} alt={company.name} className="block h-10 w-24 object-contain sm:h-11 sm:w-28" />
                                 </div>
                             ))}
                         </div>
                     ))}
                 </div>
             </div>
-
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col-reverse gap-0.5">
-                <span className="h-px bg-medium-500/70 dark:bg-secundary-300/70" />
-                <span className="h-px bg-medium-500/70 dark:bg-secundary-300/70" />
-            </div>
+            <DoubleLine className="bottom-0" />
         </section>
     )
 }

@@ -1,42 +1,22 @@
-import { useEffect, useState, useRef } from "react";
-import { Welcome } from "../components/layouts/Welcome";
-import { Header } from "../components/layouts/Header"
-import { Footer } from "../components/layouts/Footer"
-import { ExperienceTimeline } from "../components/layouts/ExperienceTimeline"
+import { useRef } from "react"
 import { CompaniesMarquee } from "../components/layouts/CompaniesMarquee"
-import { Skills } from "../components/layouts/Skills"
+import { ExperienceTimeline } from "../components/layouts/ExperienceTimeline"
+import { Footer } from "../components/layouts/Footer"
+import { Header } from "../components/layouts/Header"
 import { Projects } from "../components/layouts/Projects"
-
+import { Skills } from "../components/layouts/Skills"
+import { Welcome } from "../components/layouts/Welcome"
+import { useInView } from "../hooks/useInView"
 
 export const Page = () => {
+    // The header appears once the contact buttons of the hero are out of sight
     const contactRef = useRef(null)
-    const [showHeader, setShowHeader] = useState(false)
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                setShowHeader(!entry.isIntersecting)
-            },
-            { threshold: 0.1 }
-        )
-
-        if (contactRef.current) observer.observe(contactRef.current)
-
-        return () => observer.disconnect()
-    }, [])
+    const contactInView = useInView(contactRef, { once: false, initial: true, rootMargin: "0px" })
 
     return (
         <>
-            <Header
-                about="#about"
-                experience="#experience"
-                skills="#skills"
-                projects="#projects"
-                showHeader={showHeader}
-                className={`${showHeader ? "animation-open" : "-translate-y-25 transform transition-all duration-300"}`}
-            />
-
-            <Welcome redirectUrl={"#experience"} contactRef={contactRef} />
+            <Header showHeader={!contactInView} />
+            <Welcome contactRef={contactRef} />
             <ExperienceTimeline />
             <CompaniesMarquee />
             {/* Pinned together while Skills scrolls sideways, so the start of Projects stays in sight below */}

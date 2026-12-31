@@ -1,39 +1,29 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 const variantStyles = {
-    project: "border border-medium-500 bg-medium-400 text-white hover:bg-medium-500 dark:border-secundary-700 dark:bg-secundary-600 dark:hover:bg-secundary-700",
-    image: "border border-secundary-300/70 bg-background-light text-dark hover:bg-secundary-100 dark:border-secundary-700 dark:bg-background-dark dark:text-slate-100 dark:hover:bg-secundary-700/60",
-    // Compact control that sits on top of an image (used by the slide pager)
-    overlay: "text-white hover:bg-white/20"
+    // Compact control inside the image pager
+    pager: { button: "size-8 hover:bg-white/20", icon: "size-5" },
+    // Fixed at the sides of the screen, over an expanded image
+    floating: {
+        button: "fixed top-1/2 z-120 size-11 -translate-y-1/2 border border-white/25 bg-black/50 shadow-lg backdrop-blur-sm hover:bg-black/75",
+        icon: "size-6"
+    }
 }
 
-const sizeStyles = {
-    md: "size-10",
-    sm: "size-8"
-}
-
-export const ArrowControlButton = ({
-    direction = "left",
-    onClick,
-    ariaLabel,
-    variant = "project",
-    size = "md",
-    iconClassName = "size-5",
-    disabled = false,
-    type = "button"
-}) => {
-    const Icon = direction === "right" ? ChevronRight : ChevronLeft
-    const selectedVariant = variantStyles[variant] || variantStyles.project
+/** Round "previous / next image" arrow. */
+export const ArrowControlButton = ({ direction, variant = "pager", ariaLabel, onClick, disabled = false, className = "" }) => {
+    const Icon = direction === "next" ? ChevronRight : ChevronLeft
+    const styles = variantStyles[variant]
 
     return (
         <button
-            type={type}
+            type="button"
             aria-label={ariaLabel}
             onClick={onClick}
             disabled={disabled}
-            className={`inline-flex ${sizeStyles[size] || sizeStyles.md} shrink-0 items-center justify-center rounded-full cursor-pointer transition-[color,background-color,border-color,scale,opacity] duration-200 active:scale-90 active:duration-75 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent disabled:active:scale-100 ${selectedVariant}`}
+            className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-[background-color,scale,opacity] duration-200 active:scale-90 active:duration-75 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent disabled:active:scale-100 ${styles.button} ${className}`}
         >
-            <Icon className={iconClassName} />
+            <Icon className={styles.icon} />
         </button>
     )
 }

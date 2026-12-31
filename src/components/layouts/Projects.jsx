@@ -1,22 +1,69 @@
-import { useEffect, useMemo, useRef, useState } from "react"
-import { Modal } from "../ui/Modal"
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { ArrowControlButton } from "../ui/ArrowControlButton"
+import { Modal } from "../ui/Modal"
+import { Panel } from "../ui/Panel"
+import { SectionHeading } from "../ui/SectionHeading"
 import { ProjectModalContent } from "./ProjectModalContent"
 import { useContent } from "../../hooks/useContent"
+import { useInView } from "../../hooks/useInView"
+import { useSwipe } from "../../hooks/useSwipe"
 
 const AUTO_SLIDE_SECONDS = 6
-const SWIPE_THRESHOLD_PX = 48
 
-const buildProjectEntries = (projects) => Object.entries(projects).map(([name, config]) => ({
+const toEntries = (projects) => Object.entries(projects).map(([name, config]) => ({
     ...config,
     name,
-    slides: Object.entries(config.slides).map(([image, description], index) => ({
-        image,
-        description,
-        id: `${config.id}-slide-${index}`
-    }))
+    slides: Object.entries(config.slides).map(([image, description]) => ({ image, description }))
 }))
+
+const useWindowFocused = () => {
+    const [focused, setFocused] = useState(() => document.visibilityState === "visible")
+
+    useEffect(() => {
+        const onFocus = () => setFocused(true)
+        const onBlur = () => setFocused(false)
+        const onVisibility = () => setFocused(document.visibilityState === "visible")
+        window.addEventListener("focus", onFocus)
+        window.addEventListener("blur", onBlur)
+        document.addEventListener("visibilitychange", onVisibility)
+        return () => {
+            window.removeEventListener("focus", onFocus)
+            window.removeEventListener("blur", onBlur)
+            document.removeEventListener("visibilitychange", onVisibility)
+        }
+    }, [])
+
+    return focused
+}
+
+/** Loads every slide once the section is close: the visible project first, the rest in idle time. */
+const usePreloadSlides = (sectionRef, projects) => {
+    const isNear = useInView(sectionRef, { rootMargin: "800px 0px", threshold: 0 })
+
+    useEffect(() => {
+        if (!isNear) return undefined
+
+        const whenIdle = window.requestIdleCallback || ((callback) => window.setTimeout(callback, 200))
+        const cancelIdle = window.cancelIdleCallback || window.clearTimeout
+        const preload = ({ image }) => {
+            const img = new Image()
+            img.decoding = "async"
+            img.src = image
+        }
+
+        projects[0].slides.forEach(preload)
+        const rest = projects.slice(1).flatMap(({ slides }) => slides)
+        let handle = 0
+        const next = () => {
+            if (!rest.length) return
+            preload(rest.shift())
+            handle = whenIdle(next)
+        }
+        handle = whenIdle(next)
+        return () => cancelIdle(handle)
+    }, [isNear, projects])
+}
 
 /** Labelled "previous / next project" button: says where it goes, unlike a bare arrow. */
 const ProjectNavButton = ({ direction, label, ariaLabel, onClick }) => {
@@ -39,365 +86,111 @@ const ProjectNavButton = ({ direction, label, ariaLabel, onClick }) => {
 }
 
 export const Projects = () => {
-    const { projects, ui } = useContent()
+    const { projects: projectsData, ui } = useContent()
     const t = ui.projects
-    const projectEntries = useMemo(() => buildProjectEntries(projects), [projects])
+    const projects = useMemo(() => toEntries(projectsData), [projectsData])
     const sectionRef = useRef(null)
-    const touchStartRef = useRef({ x: 0, y: 0 })
-    const preventOpenOnClickRef = useRef(false)
-    const preventOpenTimeoutRef = useRef(null)
+    const headingRef = useRef(null)
     const [projectIndex, setProjectIndex] = useState(0)
     const [slideByProject, setSlideByProject] = useState({})
-    const [selectedProject, setSelectedProject] = useState(null)
-    // Keeps the last opened project on screen while the modal plays its exit animation.
-    const [shownProject, setShownProject] = useState(null)
-    if (selectedProject && selectedProject !== shownProject) {
-        setShownProject(selectedProject)
-    }
+    const [isModalOpen, setIsModalOpen] = useState(false)
+    const [isPaused, setIsPaused] = useState(false)
+    // One extra second after choosing an image by hand
     const [manualDelayBoost, setManualDelayBoost] = useState(false)
-    const [isAutoSlidePaused, setIsAutoSlidePaused] = useState(false)
-    const [isSectionVisible, setIsSectionVisible] = useState(false)
-    const [isWindowFocused, setIsWindowFocused] = useState(
-        typeof document !== "undefined" ? document.visibilityState === "visible" : true
-    )
+    const isSectionVisible = useInView(sectionRef, { once: false, rootMargin: "0px", threshold: 0.35 })
+    const isWindowFocused = useWindowFocused()
+    usePreloadSlides(sectionRef, projects)
 
-    const selected = projectEntries[projectIndex]
-    const currentSlideIndex = slideByProject[selected.id] ?? 0
-    const currentSlide = selected.slides[currentSlideIndex]
-    const isModalOpen = Boolean(selectedProject)
-    // By id, so an open modal follows a language change
-    const modalProject = projectEntries.find(({ id }) => id === shownProject?.id)
+    const at = (index) => (index + projects.length) % projects.length
+    const selected = projects[projectIndex]
+    const prevProject = projects[at(projectIndex - 1)]
+    const nextProject = projects[at(projectIndex + 1)]
+    const slideIndex = slideByProject[selected.id] ?? 0
+    const slide = selected.slides[slideIndex]
+    const lastSlide = selected.slides.length - 1
 
     // Previous slide stays underneath while the new one fades in, so there is never a blank frame.
-    const [imageLayers, setImageLayers] = useState({ current: currentSlide.image, previous: null })
-    if (imageLayers.current !== currentSlide.image) {
-        setImageLayers({ current: currentSlide.image, previous: imageLayers.current })
+    const [imageLayers, setImageLayers] = useState({ current: slide.image, previous: null })
+    if (imageLayers.current !== slide.image) {
+        setImageLayers({ current: slide.image, previous: imageLayers.current })
     }
 
-    const isAutoplayRunning = !isAutoSlidePaused && isSectionVisible && isWindowFocused && !isModalOpen
+    const isAutoplayRunning = !isPaused && isSectionVisible && isWindowFocused && !isModalOpen
     const autoplaySeconds = Math.max(selected.slideDurationSeconds ?? AUTO_SLIDE_SECONDS, 1) + (manualDelayBoost ? 1 : 0)
 
-    const progressText = useMemo(() => {
-        return `${projectIndex + 1} / ${projectEntries.length}`
-    }, [projectIndex, projectEntries.length])
-
-    useEffect(() => {
-        const element = sectionRef.current
-        if (!element || typeof IntersectionObserver === "undefined") {
-            setIsSectionVisible(true)
-            return undefined
-        }
-
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                setIsSectionVisible(entry.isIntersecting)
-            },
-            { threshold: 0.35 }
-        )
-
-        observer.observe(element)
-
-        return () => {
-            observer.disconnect()
-        }
-    }, [])
-
-    useEffect(() => {
-        const onFocus = () => {
-            setIsWindowFocused(true)
-        }
-
-        const onBlur = () => {
-            setIsWindowFocused(false)
-        }
-
-        const onVisibilityChange = () => {
-            setIsWindowFocused(document.visibilityState === "visible")
-        }
-
-        window.addEventListener("focus", onFocus)
-        window.addEventListener("blur", onBlur)
-        document.addEventListener("visibilitychange", onVisibilityChange)
-
-        return () => {
-            window.removeEventListener("focus", onFocus)
-            window.removeEventListener("blur", onBlur)
-            document.removeEventListener("visibilitychange", onVisibilityChange)
-        }
-    }, [])
-
-    useEffect(() => {
-        return () => {
-            if (preventOpenTimeoutRef.current) {
-                window.clearTimeout(preventOpenTimeoutRef.current)
-            }
-        }
-    }, [])
-
-    useEffect(() => {
-        // Preload slide images only once the section is close, so the hero loads without
-        // competing for bandwidth. The visible project goes first; the rest wait for idle time.
-        const element = sectionRef.current
-        if (!element) return undefined
-
-        let idleHandle = 0
-        const preload = (src) => {
-            const img = new Image()
-            img.decoding = "async"
-            img.src = src
-        }
-        const whenIdle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 200))
-        const cancelIdle = window.cancelIdleCallback || window.clearTimeout
-
-        const start = () => {
-            projectEntries[0].slides.forEach((slide) => preload(slide.image))
-            const rest = projectEntries.slice(1).flatMap((project) => project.slides.map((slide) => slide.image))
-            const next = () => {
-                const src = rest.shift()
-                if (!src) return
-                preload(src)
-                idleHandle = whenIdle(next)
-            }
-            idleHandle = whenIdle(next)
-        }
-
-        if (typeof IntersectionObserver === "undefined") {
-            start()
-            return () => cancelIdle(idleHandle)
-        }
-
-        const observer = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) return
-            observer.disconnect()
-            start()
-        }, { rootMargin: "800px 0px" })
-        observer.observe(element)
-
-        return () => {
-            observer.disconnect()
-            cancelIdle(idleHandle)
-        }
-    }, [projectEntries])
-
-    useEffect(() => {
-        if (isAutoSlidePaused || !isSectionVisible || !isWindowFocused || isModalOpen) {
-            return undefined
-        }
-
-        const durationSeconds = selected.slideDurationSeconds ?? AUTO_SLIDE_SECONDS
-        const extraSeconds = manualDelayBoost ? 1 : 0
-
-        const timeout = window.setTimeout(() => {
-            goToSlide(selected.id, selected.slides.length, "next")
-            setManualDelayBoost(false)
-        }, (Math.max(durationSeconds, 1) + extraSeconds) * 1000)
-
-        return () => {
-            window.clearTimeout(timeout)
-        }
-    }, [currentSlideIndex, isAutoSlidePaused, isSectionVisible, isWindowFocused, isModalOpen, manualDelayBoost, selected.id, selected.slideDurationSeconds, selected.slides.length])
-
-    const focusProjectsSection = () => {
-        const projectsSection = document.getElementById("headerContent")
-        projectsSection?.scrollIntoView({ behavior: "smooth", block: "start" })
-    }
-
-    const goToProject = (direction) => {
+    /** Projects always open on their first image. */
+    const showProject = (index) => {
+        const target = at(index)
         setManualDelayBoost(false)
-        setProjectIndex((prev) => {
-            const nextProjectIndex = direction === "next"
-                ? (prev + 1) % projectEntries.length
-                : (prev - 1 + projectEntries.length) % projectEntries.length
-
-            const nextProjectId = projectEntries[nextProjectIndex].id
-            setSlideByProject((currentSlides) => ({
-                ...currentSlides,
-                [nextProjectId]: 0
-            }))
-
-            return nextProjectIndex
-        })
-        focusProjectsSection()
+        setSlideByProject((prev) => ({ ...prev, [projects[target].id]: 0 }))
+        setProjectIndex(target)
     }
 
-    const goToSlide = (projectId, slidesLength, direction) => {
-        const shouldAdvanceProject = (
-            direction === "next" &&
-            projectId === selected.id &&
-            currentSlideIndex === slidesLength - 1
-        )
-        const shouldGoToPreviousProject = (
-            direction === "prev" &&
-            projectId === selected.id &&
-            currentSlideIndex === 0
-        )
-
-        if (shouldGoToPreviousProject) {
-            const previousProjectIndex = (projectIndex - 1 + projectEntries.length) % projectEntries.length
-            const previousProjectId = projectEntries[previousProjectIndex].id
-
-            setSlideByProject((prev) => ({
-                ...prev,
-                [projectId]: 0,
-                [previousProjectId]: 0
-            }))
-
-            setManualDelayBoost(false)
-            setProjectIndex(previousProjectIndex)
-            return
-        }
-
-        setSlideByProject((prev) => {
-            const active = prev[projectId] ?? 0
-            const nextIndex = direction === "next"
-                ? (active + 1) % slidesLength
-                : (active - 1 + slidesLength) % slidesLength
-
-            return {
-                ...prev,
-                [projectId]: nextIndex
-            }
-        })
-
-        if (shouldAdvanceProject) {
-            const nextProjectIndex = (projectIndex + 1) % projectEntries.length
-            const nextProjectId = projectEntries[nextProjectIndex].id
-
-            setSlideByProject((prev) => ({
-                ...prev,
-                [nextProjectId]: 0
-            }))
-
-            setManualDelayBoost(false)
-            setProjectIndex(nextProjectIndex)
-        }
+    const chooseProject = (index) => {
+        showProject(index)
+        headingRef.current.scrollIntoView({ behavior: "smooth", block: "start" })
     }
 
-    const quickSelectProject = (index) => {
-        setManualDelayBoost(false)
-        const targetProjectId = projectEntries[index].id
-        setSlideByProject((prev) => ({
-            ...prev,
-            [targetProjectId]: 0
-        }))
-        setProjectIndex(index)
-        focusProjectsSection()
-    }
-
-    // Manual image navigation stays inside the current project; switching projects
-    // is a separate, labelled control. Only autoplay rolls over to the next project.
+    // Manual image navigation stays inside the current project; only autoplay rolls over to the next one.
     const showSlide = (index) => {
-        const target = Math.min(Math.max(index, 0), selected.slides.length - 1)
-        if (target === currentSlideIndex) return
+        const target = Math.min(Math.max(index, 0), lastSlide)
+        if (target === slideIndex) return
         setManualDelayBoost(true)
         setSlideByProject((prev) => ({ ...prev, [selected.id]: target }))
     }
+    const moveSlide = (direction) => showSlide(slideIndex + (direction === "next" ? 1 : -1))
+    const swipe = useSwipe(moveSlide)
 
-    const handleManualSlideChange = (direction, event) => {
-        event?.stopPropagation()
-        showSlide(currentSlideIndex + (direction === "next" ? 1 : -1))
+    const advance = useEffectEvent(() => {
+        setManualDelayBoost(false)
+        setSlideByProject((prev) => ({ ...prev, [selected.id]: slideIndex < lastSlide ? slideIndex + 1 : 0 }))
+        if (slideIndex === lastSlide) showProject(projectIndex + 1)
+    })
+
+    useEffect(() => {
+        if (!isAutoplayRunning) return undefined
+        const timer = window.setTimeout(() => advance(), autoplaySeconds * 1000)
+        return () => window.clearTimeout(timer)
+    }, [isAutoplayRunning, autoplaySeconds, projectIndex, slideIndex])
+
+    const handleKeyDown = (event) => {
+        const direction = { ArrowRight: "next", ArrowLeft: "prev" }[event.key]
+        if (!direction) return
+        event.preventDefault()
+        moveSlide(direction)
     }
 
-    const handleCarouselKeyDown = (event) => {
-        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-            event.preventDefault()
-            handleManualSlideChange(event.key === "ArrowRight" ? "next" : "prev")
-        }
-    }
-
-    const isFirstSlide = currentSlideIndex === 0
-    const isLastSlide = currentSlideIndex === selected.slides.length - 1
-    const prevProject = projectEntries[(projectIndex - 1 + projectEntries.length) % projectEntries.length]
-    const nextProject = projectEntries[(projectIndex + 1) % projectEntries.length]
-
-    const handleImageTouchStart = (event) => {
-        setIsAutoSlidePaused(true)
-
-        const touch = event.touches?.[0]
-        if (!touch) {
-            return
-        }
-
-        touchStartRef.current = {
-            x: touch.clientX,
-            y: touch.clientY
-        }
-    }
-
-    const handleImageTouchEnd = (event) => {
-        setIsAutoSlidePaused(false)
-
-        const touch = event.changedTouches?.[0]
-        if (!touch) {
-            return
-        }
-
-        const deltaX = touch.clientX - touchStartRef.current.x
-        const deltaY = touch.clientY - touchStartRef.current.y
-        const isHorizontalSwipe = Math.abs(deltaX) > Math.abs(deltaY)
-        const passedThreshold = Math.abs(deltaX) >= SWIPE_THRESHOLD_PX
-
-        if (!isHorizontalSwipe || !passedThreshold) {
-            return
-        }
-
-        preventOpenOnClickRef.current = true
-        if (preventOpenTimeoutRef.current) {
-            window.clearTimeout(preventOpenTimeoutRef.current)
-        }
-
-        preventOpenTimeoutRef.current = window.setTimeout(() => {
-            preventOpenOnClickRef.current = false
-            preventOpenTimeoutRef.current = null
-        }, 300)
-
-        handleManualSlideChange(deltaX < 0 ? "next" : "prev")
-    }
-
-    const handleImageTouchCancel = () => {
-        setIsAutoSlidePaused(false)
-    }
-
-    const openProjectDetails = () => {
-        setIsAutoSlidePaused(true)
-        setSelectedProject(selected)
-    }
-
-    const closeProjectDetails = () => {
-        setSelectedProject(null)
-        setIsAutoSlidePaused(false)
+    const closeDetails = () => {
+        setIsModalOpen(false)
+        setIsPaused(false)
     }
 
     return (
         <section ref={sectionRef} id="projects" style={{ "--render-estimate": "1150px" }} className="defer-render mx-auto w-full max-w-7xl px-4 pb-12 pt-16 sm:px-8">
-            <div id="headerContent" className="mb-8 mt-0 flex flex-col gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-medium-500 dark:text-secundary-300">{t.eyebrow}</p>
-                <h2 className="text-2xl font-semibold text-dark dark:text-white sm:text-3xl">{t.title}</h2>
-            </div>
+            <SectionHeading ref={headingRef} className="mb-8" eyebrow={t.eyebrow} title={t.title} />
 
-            <div className="relative">
-                <article className="game-panel rounded-3xl bg-white/80 p-5 backdrop-blur-sm dark:bg-dark/30">
-
+            <Panel className="rounded-3xl">
                 <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_16rem]">
                     <article
-                        onMouseEnter={() => setIsAutoSlidePaused(true)}
-                        onMouseLeave={() => setIsAutoSlidePaused(false)}
-                        onTouchStart={handleImageTouchStart}
-                        onTouchEnd={handleImageTouchEnd}
-                        onTouchCancel={handleImageTouchCancel}
-                        onKeyDown={handleCarouselKeyDown}
+                        onMouseEnter={() => setIsPaused(true)}
+                        onMouseLeave={() => setIsPaused(false)}
+                        onTouchStart={(event) => {
+                            setIsPaused(true)
+                            swipe.onTouchStart(event)
+                        }}
+                        onTouchEnd={(event) => {
+                            setIsPaused(false)
+                            swipe.onTouchEnd(event)
+                        }}
+                        onTouchCancel={() => setIsPaused(false)}
+                        onKeyDown={handleKeyDown}
                         className="group relative h-120 w-full overflow-hidden rounded-4xl border-2 border-b-8 border-medium-500 bg-medium-300 shadow-[inset_0_2px_0_rgb(255_255_255/0.25),0_20px_40px_-22px_rgb(71_69_204/0.6)] dark:border-[#16334d] dark:bg-dark dark:shadow-[0_20px_40px_-22px_rgb(69_202_204/0.35)] text-left cursor-pointer"
                     >
                         {/* Transparent full-area button: opens details without nesting the arrow buttons inside it */}
                         <button
                             type="button"
                             aria-label={`${t.openDetails}: ${selected.name}`}
-                            onClick={() => {
-                                if (preventOpenOnClickRef.current) {
-                                    return
-                                }
-                                openProjectDetails()
-                            }}
+                            onClick={() => setIsModalOpen(true)}
                             className="absolute inset-0 z-10 cursor-pointer rounded-4xl focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-medium-300 dark:focus-visible:outline-secundary-300"
                         />
                         <div className="absolute inset-0 transition-[scale] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
@@ -410,9 +203,9 @@ export const Projects = () => {
                                 />
                             ) : null}
                             <img
-                                key={currentSlide.image}
-                                src={currentSlide.image}
-                                alt={`${selected.name} ${t.imageAlt.slide} ${currentSlideIndex + 1}`}
+                                key={slide.image}
+                                src={slide.image}
+                                alt={`${selected.name} ${t.imageAlt.slide} ${slideIndex + 1}`}
                                 className="slide-image-in absolute inset-0 h-full w-full object-cover opacity-85"
                                 loading="lazy"
                                 decoding="async"
@@ -429,26 +222,21 @@ export const Projects = () => {
                             className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-white/15 bg-dark/55 p-1 backdrop-blur-md sm:left-auto sm:right-5 sm:translate-x-0"
                         >
                             <ArrowControlButton
-                                direction="left"
-                                variant="overlay"
-                                size="sm"
+                                direction="prev"
                                 ariaLabel={t.prevImage}
-                                disabled={isFirstSlide}
-                                onClick={(event) => handleManualSlideChange("prev", event)}
+                                disabled={slideIndex === 0}
+                                onClick={() => moveSlide("prev")}
                             />
                             <div className="flex items-center">
-                                {selected.slides.map((slide, index) => {
-                                    const isCurrent = index === currentSlideIndex
+                                {selected.slides.map(({ image }, index) => {
+                                    const isCurrent = index === slideIndex
                                     return (
                                         <button
-                                            key={slide.id}
+                                            key={image}
                                             type="button"
                                             aria-label={t.slideDotLabel.replace("{n}", index + 1).replace("{total}", selected.slides.length)}
                                             aria-current={isCurrent ? "true" : undefined}
-                                            onClick={(event) => {
-                                                event.stopPropagation()
-                                                showSlide(index)
-                                            }}
+                                            onClick={() => showSlide(index)}
                                             className="group/dot flex h-8 cursor-pointer items-center px-1"
                                         >
                                             <span
@@ -458,7 +246,7 @@ export const Projects = () => {
                                             >
                                                 {isCurrent ? (
                                                     <span
-                                                        key={`${selected.id}-${currentSlideIndex}-${autoplaySeconds}-${isAutoplayRunning}`}
+                                                        key={`${selected.id}-${slideIndex}-${autoplaySeconds}-${isAutoplayRunning}`}
                                                         className={`absolute inset-0 rounded-full bg-white ${isAutoplayRunning ? "autoplay-bar" : ""}`}
                                                         style={{ "--autoplay-duration": `${autoplaySeconds}s` }}
                                                     />
@@ -469,12 +257,10 @@ export const Projects = () => {
                                 })}
                             </div>
                             <ArrowControlButton
-                                direction="right"
-                                variant="overlay"
-                                size="sm"
+                                direction="next"
                                 ariaLabel={t.nextImage}
-                                disabled={isLastSlide}
-                                onClick={(event) => handleManualSlideChange("next", event)}
+                                disabled={slideIndex === lastSlide}
+                                onClick={() => moveSlide("next")}
                             />
                         </div>
 
@@ -485,11 +271,11 @@ export const Projects = () => {
                                     <h3 className="text-2xl font-semibold leading-tight sm:text-4xl">{selected.name}</h3>
                                 </div>
                                 <p
-                                    key={`${selected.id}-${currentSlideIndex}`}
+                                    key={`${selected.id}-${slideIndex}`}
                                     className="slide-text-in max-w-xl text-sm text-slate-200 sm:text-base"
                                     style={{ "--text-delay": "80ms" }}
                                 >
-                                    {currentSlide.description}
+                                    {slide.description}
                                 </p>
                             </div>
                         </div>
@@ -498,24 +284,22 @@ export const Projects = () => {
                     <aside className="game-panel flex max-h-88 self-start flex-col overflow-hidden rounded-2xl bg-background-light/70 dark:bg-background-dark/65 md:max-h-120">
                         <p className="z-20 border-b border-medium-300/70 bg-background-light/95 px-3 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-medium-600 backdrop-blur-sm dark:border-dark/70 dark:bg-background-dark/95 dark:text-secundary-300">{t.moreProjects}</p>
                         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
-                            {projectEntries.map((project, index) => {
-                            const slideIndex = slideByProject[project.id] ?? 0
-                            const slide = project.slides[slideIndex]
-                            const isActive = index === projectIndex
+                            {projects.map((project, index) => {
+                            const preview = project.slides[slideByProject[project.id] ?? 0]
 
                             return (
                                 <button
                                     key={project.id}
                                     type="button"
-                                    onClick={() => quickSelectProject(index)}
-                                    data-active={isActive ? "true" : "false"}
+                                    onClick={() => chooseProject(index)}
+                                    data-active={index === projectIndex}
                                     className="game-card group relative mb-1.5 min-h-24 w-full shrink-0 overflow-hidden rounded-xl text-left cursor-pointer"
                                 >
-                                    <img src={slide.image} alt={`${project.name} ${t.imageAlt.preview}`} className="absolute inset-0 h-full w-full object-cover transition-[scale] duration-500 group-hover:scale-105" loading="lazy" />
+                                    <img src={preview.image} alt={`${project.name} ${t.imageAlt.preview}`} className="absolute inset-0 h-full w-full object-cover transition-[scale] duration-500 group-hover:scale-105" loading="lazy" />
                                     <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/30 to-black/70" />
                                     <div className="relative flex h-full flex-col justify-between p-3 text-slate-100">
                                         <h4 className="text-sm font-semibold leading-tight">{project.name}</h4>
-                                        <p className="line-clamp-2 text-xs text-slate-200">{slide.description}</p>
+                                        <p className="line-clamp-2 text-xs text-slate-200">{preview.description}</p>
                                     </div>
                                 </button>
                             )
@@ -532,30 +316,23 @@ export const Projects = () => {
                                 direction="prev"
                                 label={t.prevShort}
                                 ariaLabel={`${t.prevProject}: ${prevProject.name}`}
-                                onClick={() => goToProject("prev")}
+                                onClick={() => chooseProject(projectIndex - 1)}
                             />
                             <p className="min-w-12 text-center text-xs font-semibold tabular-nums text-medium-700 dark:text-secundary-300" aria-live="polite">
-                                {progressText}
+                                {projectIndex + 1} / {projects.length}
                             </p>
                             <ProjectNavButton
                                 direction="next"
                                 label={t.nextShort}
                                 ariaLabel={`${t.nextProject}: ${nextProject.name}`}
-                                onClick={() => goToProject("next")}
+                                onClick={() => chooseProject(projectIndex + 1)}
                             />
                         </nav>
                     </footer>
-                </article>
-            </div>
+            </Panel>
 
-            <Modal
-                isOpen={isModalOpen}
-                onClose={closeProjectDetails}
-                title={modalProject?.name || t.modalFallbackTitle}
-                subtitle={modalProject?.category || ""}
-                ariaLabel={t.modalAriaLabel}
-            >
-                <ProjectModalContent project={modalProject} />
+            <Modal isOpen={isModalOpen} onClose={closeDetails} title={selected.name} subtitle={selected.category} ariaLabel={t.modalAriaLabel}>
+                <ProjectModalContent project={selected} />
             </Modal>
         </section>
     )

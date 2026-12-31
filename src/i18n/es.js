@@ -61,7 +61,6 @@ export const ui = {
         projectNavLabel: "Navegación de proyectos",
         slidesNavLabel: "Imágenes del proyecto",
         slideDotLabel: "Mostrar imagen {n} de {total}",
-        modalFallbackTitle: "Proyecto",
         modalAriaLabel: "Detalles del proyecto",
         expandedImageLabel: "Imagen ampliada del proyecto",
         imageAlt: { slide: "imagen", collection: "imagen de la colección", expanded: "vista ampliada", preview: "vista previa" },

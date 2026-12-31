@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef } from "react";
+import { useRef } from "react";
 import { Welcome } from "../components/layouts/Welcome";
 import { Header } from "../components/layouts/Header"
 import { Footer } from "../components/layouts/Footer"
+import { useInView } from "../hooks/useInView"
 
 export default {
     title: "Layouts/Welcome",
@@ -24,24 +25,11 @@ export const Default = () => {
 
 export const Content = () => {
     const contactRef = useRef(null)
-    const [showHeader, setShowHeader] = useState(false)
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                setShowHeader(!entry.isIntersecting)
-            },
-            { threshold: 0.1 }
-        )
-
-        if (contactRef.current) observer.observe(contactRef.current)
-
-        return () => observer.disconnect()
-    }, [])
+    const contactInView = useInView(contactRef, { once: false, initial: true, rootMargin: "0px" })
 
     return (
         <div className="sticky min-h-dvh size-full bg-background-light dark:bg-background-dark overflow-hidden">
-            <Header about="#about" showHeader={showHeader} className={`${showHeader ? "animation-open" : "-translate-y-25 transform transition-all duration-300"}`} />
+            <Header showHeader={!contactInView} />
 
             <Welcome redirectUrl={"#redirect"} contactRef={contactRef} />
 

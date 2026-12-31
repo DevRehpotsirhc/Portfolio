@@ -5,22 +5,7 @@ import { useClickOutside } from "../../hooks/useClickOutside"
 import { usePresence } from "../../hooks/usePresence"
 import { useContent } from "../../hooks/useContent"
 
-const overlayBaseStyles = "fixed inset-0 z-100 flex items-center justify-center bg-slate-950/70 p-3 sm:p-6 backdrop-blur-sm"
-const panelBaseStyles = "game-panel max-h-[88svh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-background-light px-4 pb-4 pt-0 dark:bg-background-dark sm:px-6 sm:pb-6 sm:pt-0"
-const headerBaseStyles = "sticky top-0 z-20 -mx-4 mb-5 flex items-start justify-between gap-4 border-b border-slate-300/80 bg-background-light/95 px-4 py-3 backdrop-blur-sm dark:border-slate-700 dark:bg-background-dark/95 sm:-mx-6 sm:px-6 sm:py-4"
-
-export const Modal = ({
-    isOpen,
-    onClose,
-    title,
-    subtitle,
-    ariaLabel,
-    children,
-    overlayClassName = "",
-    panelClassName = "",
-    headerClassName = "",
-    contentClassName = ""
-}) => {
+export const Modal = ({ isOpen, onClose, title, subtitle, ariaLabel = title, children }) => {
     const { ui } = useContent()
     const panelRef = useRef(null)
     const { mounted, state } = usePresence(isOpen, 180)
@@ -51,17 +36,22 @@ export const Modal = ({
         return null
     }
 
-    const overlayClasses = `${overlayBaseStyles} ${overlayClassName}`.trim()
-    const panelClasses = `${panelBaseStyles} ${panelClassName}`.trim()
-    const headerClasses = `${headerBaseStyles} ${headerClassName}`.trim()
-    const contentClasses = `space-y-6 pt-2 ${contentClassName}`.trim()
-
     // Rendered into <body> so no ancestor (transform, filter, content-visibility…)
     // can become the containing block of this fixed overlay.
     return createPortal(
-        <div className={`motion-overlay ${overlayClasses}`} data-state={state} role="dialog" aria-modal="true" aria-label={ariaLabel || title}>
-            <article ref={panelRef} className={`motion-panel ${panelClasses}`} data-state={state}>
-                <header className={headerClasses}>
+        <div
+            data-state={state}
+            role="dialog"
+            aria-modal="true"
+            aria-label={ariaLabel}
+            className="motion-overlay fixed inset-0 z-100 flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:p-6"
+        >
+            <article
+                ref={panelRef}
+                data-state={state}
+                className="motion-panel game-panel max-h-[88svh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-background-light px-4 pb-4 pt-0 dark:bg-background-dark sm:px-6 sm:pb-6 sm:pt-0"
+            >
+                <header className="sticky top-0 z-20 -mx-4 mb-5 flex items-start justify-between gap-4 border-b border-slate-300/80 bg-background-light/95 px-4 py-3 backdrop-blur-sm dark:border-slate-700 dark:bg-background-dark/95 sm:-mx-6 sm:px-6 sm:py-4">
                     <div>
                         {subtitle ? (
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-medium-500 dark:text-secundary-300">{subtitle}</p>
@@ -80,7 +70,7 @@ export const Modal = ({
                     </button>
                 </header>
 
-                <div className={contentClasses}>{children}</div>
+                <div className="space-y-6 pt-2">{children}</div>
             </article>
         </div>,
         document.body

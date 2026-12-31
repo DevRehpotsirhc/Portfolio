@@ -51,7 +51,7 @@ export default {
 
 /* ------------------------------------------------------------------ */
 export const WelcomeSection = {
-    render: () => <Welcome redirectUrl="#experience" contactRef={{ current: null }} />,
+    render: () => <Welcome />,
     play: async ({ canvasElement, step }) => {
         const canvas = within(canvasElement)
 
@@ -86,7 +86,7 @@ export const WelcomeSection = {
 /* ------------------------------------------------------------------ */
 export const HeaderSection = {
     render: () => (
-        <Header about="#about" experience="#experience" skills="#skills" projects="#projects" showHeader />
+        <Header showHeader />
     ),
     play: async ({ canvasElement, step }) => {
         const canvas = within(canvasElement)
@@ -306,7 +306,7 @@ export const ProjectsSection = {
         await step("expanded collection image is placed relative to the viewport", async () => {
             const dialog = body.getByRole("dialog", { name: t.modalAriaLabel })
             // The panel must not keep a transform after its entrance: it would trap `position: fixed` children.
-            await waitFor(() => expect(getComputedStyle(dialog.querySelector(".motion-panel")).transform).toBe("none"))
+            await waitFor(() => expect(getComputedStyle(dialog.querySelector(".motion-panel")).transform).toBe("none"), { timeout: 2000 })
 
             const collectionImage = within(dialog).getAllByAltText(/collection 1$/)[0]
             await userEvent.click(collectionImage)

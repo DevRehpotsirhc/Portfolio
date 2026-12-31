@@ -116,7 +116,6 @@ export const ui = {
         slidesNavLabel: "Project images",
         // {n} and {total} are replaced at runtime
         slideDotLabel: "Show image {n} of {total}",
-        modalFallbackTitle: "Project",
         modalAriaLabel: "Project details",
         expandedImageLabel: "Expanded project image",
         imageAlt: { slide: "slide", collection: "collection", expanded: "expanded view", preview: "preview" },

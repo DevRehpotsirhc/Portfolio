@@ -3,11 +3,13 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useGSAP } from "@gsap/react"
 import { CodeXml, HeartHandshake, Languages as LanguagesIcon } from "lucide-react"
-import { TechnicalSkills } from "./TechnicalSkills"
-import { SoftSkills } from "./SoftSkills"
 import { Languages } from "./Languages"
+import { SoftSkills } from "./SoftSkills"
+import { TechnicalSkills } from "./TechnicalSkills"
+import { SectionHeading } from "../ui/SectionHeading"
 import { useContent } from "../../hooks/useContent"
 import { onBeforeSectionScroll, setScrollTarget } from "../../hooks/scrollToSection"
+import { prefersReducedMotion } from "../../hooks/useReducedMotion"
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -27,9 +29,6 @@ const lastIndex = tabs.length - 1
  * tabs simply slide the panels.
  */
 const PIN_QUERY = "(min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)"
-
-const prefersReducedMotion = () =>
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export const Skills = () => {
     const { ui } = useContent()
@@ -238,10 +237,7 @@ export const Skills = () => {
     // No `defer-render` here: its containment would break the fixed positioning used by the pin.
     return (
         <section ref={sectionRef} id="skills" className="relative mx-auto -mb-12 w-full max-w-7xl px-4 py-12 sm:px-8">
-            <div className="mb-8 mt-15 flex flex-col gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-medium-500 dark:text-secundary-300">{ui.skills.eyebrow}</p>
-                <h2 className="text-2xl font-semibold text-dark dark:text-white sm:text-3xl">{ui.skills.title}</h2>
-            </div>
+            <SectionHeading className="mb-8 mt-15" eyebrow={ui.skills.eyebrow} title={ui.skills.title} />
 
             <div
                 role="tablist"
@@ -303,7 +299,7 @@ export const Skills = () => {
                                 inert={index !== activeIndex}
                                 className="skill-tabpanel w-full shrink-0"
                             >
-                                <TabPanel showTitle={false} />
+                                <TabPanel />
                             </div>
                         )
                     })}

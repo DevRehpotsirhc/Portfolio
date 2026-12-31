@@ -1,6 +1,7 @@
 import { useRef } from "react"
 import { useInView } from "../../hooks/useInView"
 import { Card } from "../ui/Card"
+import { Panel } from "../ui/Panel"
 import { useContent } from "../../hooks/useContent"
 
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"]
@@ -17,16 +18,14 @@ const descriptorOf = (language) => {
     return text && text.toLowerCase() !== String(language.level).toLowerCase() ? text : ""
 }
 
-export const Languages = ({ showTitle = true }) => {
+export const Languages = () => {
     const { portfolioLanguages: languages, ui } = useContent()
     const t = ui.skills.languages
     const listRef = useRef(null)
     const inView = useInView(listRef)
 
     return (
-        <article className="game-panel rounded-2xl bg-white/80 p-5 backdrop-blur-sm dark:bg-dark/30">
-            {showTitle ? <h3 className="mb-4 text-lg font-semibold text-dark dark:text-white">{t.title}</h3> : null}
-
+        <Panel>
             <div ref={listRef} className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {languages.map((language) => {
                     const reached = stepsReached(language)
@@ -105,6 +104,6 @@ export const Languages = ({ showTitle = true }) => {
                     )
                 })}
             </div>
-        </article>
+        </Panel>
     )
 }
