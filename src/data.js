@@ -168,21 +168,8 @@ export const experience = {
             { value: "7+", label: "Internal tools developed", detail: "Inventory, OCR, network & status bots, scraping" },
             { value: "3+", label: "Revamped applications", detail: "Functionalities, interfaces, and performance" }
         ],
-        // CV: the period is used by every CV; the texts of the site CVs are in scripts/cv/roles.js
-        cv: {
-            position: "Full Stack Developer",
-            company: "Expertos Consulting",
-            period: ["August 2024", "December 2026"],
-            bullets: [
-                "Developed Expertos Inventario, an internal inventory and purchasing platform (Django REST Framework, React, PostgreSQL) with JWT authentication, roles and permissions, a real-time KPI dashboard, low-stock alerts, and supplier and purchase order management.",
-                "Optimized the company's legacy CRM database queries (60K+ records) with LIMIT/OFFSET pagination and stored procedures, cutting response time by 98.75% (from 40 s to 0.5 s).",
-                "Built OCR Extractor, a tool that extracts text from PDFs and images and loads it into the database.",
-                "Developed a service and printer status reporting bot with network scanning, using Python, Playwright, Tkinter (GUI), Nmap, and Wireshark.",
-                "Created CheckCRC, an application for validating phone numbers against the CRC.",
-                "Managed the company's WordPress landing page and implemented security measures after an impersonation attempt.",
-                "Built OnScrapping, a Python and Playwright bot that simulates a webhook for client filing status on a legacy Flash 11.5 platform."
-            ]
-        }
+        // Dates printed in the CVs (their texts are in scripts/cv/roles.js)
+        cvPeriod: ["August 2024", "December 2026"]
     },
     2: {
         company: "IBM",
@@ -197,16 +184,7 @@ export const experience = {
         position: "Monitor",
         desc: "Office automations were developed, database processes were optimized, and dashboard components for administrative tasks were created.",
         technologies: ["Visual Basic", "Excel", "C#"],
-        cv: {
-            position: "Monitor",
-            company: "National Learning Service (SENA)",
-            period: ["March 2024", "August 2024"],
-            bullets: [
-                "Managed databases and optimized queries for Excel-based data consolidation and analysis.",
-                "Automated administrative forms and internal processes.",
-                "Designed reports and visual materials for institutional presentations."
-            ]
-        }
+        cvPeriod: ["March 2024", "August 2024"]
     }
 }
 
@@ -374,64 +352,9 @@ export const projects = {
 }
 
 /* ------------------------------------------------------------------ */
-/* General CV (Full Stack & Data Science), used by renderCv.js.        */
-/* The CVs of the site and of each role are written in                */
-/* scripts/cv/roles.js; from here they only take the full name and    */
-/* the education dates (plus contact, periods and languages above).   */
+/* CV: the rest of its texts are in scripts/cv/roles.js               */
 /* ------------------------------------------------------------------ */
 export const cv = {
     fullName: "Christopher Jose Aponte Ovalles",
-    headline: "Full Stack Developer & Data Scientist",
-    location: "Bogota D.C., Colombia",
-    summary: "Full Stack Software Developer and Data Scientist with more than two years of experience in process automation, financial data analysis, AI model training, and backend/frontend solution development. Experienced in REST API development, ETL processes, data visualization, and software testing. Proactive, adaptable, and results-oriented professional with strong analytical and problem-solving skills.",
-    education: [
-        {
-            title: "Technologist in Software Analysis and Development",
-            institution: "National Learning Service (SENA)",
-            period: ["2024", "2026"]
-        }
-    ],
-    certifications: [
-        { name: "Massive Data Systematization Using Analytical Methods and Technological Tools (Intermediate Level)", issuer: "IBM & SENA", year: "2025" },
-        { name: "Application of the Scrum Framework for Software Development Projects", issuer: "SENA", year: "2025" },
-        { name: "Relational Database Administrator", issuer: "Fundación C.S.", year: "2024" },
-        { name: "Exploratory Data Analysis with Python", issuer: "SENA", year: "2024" },
-        { name: "Database Construction with MySQL", issuer: "SENA", year: "2024" }
-    ],
-    skills: {
-        // [title in the CV, technicalSkills category], in the order they are printed
-        categories: [
-            ["Backend", "Backend"],
-            ["Data Analysis", "Data Analysis"],
-            ["Machine Learning", "Machine Learning"],
-            ["Databases", "Databases"],
-            ["Frontend", "Frontend"],
-            ["Testing", "Testing"],
-            ["DevOps / Tools", "DevOps / Tools"],
-            ["Security", "Security"],
-            ["Business Intelligence", "Spreadsheets and BI"],
-            ["Others", "Others"]
-        ],
-        // Name used in the CV when it differs from the portfolio card
-        rename: {
-            "Django REST framework": "Django REST Framework",
-            "Tailwind": "Tailwind CSS",
-            "Swagger": "Swagger/OpenAPI"
-        },
-        // Portfolio skills left out of the CV
-        omit: ["Photoshop", "Davinci Resolve"]
-    },
-    // Without url the project is printed as "(Private Repository)"
-    projects: [
-        { name: "CHDV Sentiment Analysis", url: "https://huggingface.co/SenaSoft/chdv-sentiment-analysis" },
-        { name: "CHDV Summarization", url: "https://huggingface.co/SenaSoft/chdv-summarization" },
-        { name: "Wissen – Student Behavior Tracking System" },
-        { name: "Expertos Inventario" },
-        { name: "TaskMan Bot" }
-    ],
-    achievements: [
-        "Winner of a national Artificial Intelligence competition judged by IBM.",
-        "Trained AI models for multivariate classification, emotion analysis, and automated text summarization.",
-        "Recognized as the only participant to perform real-world system testing during the competition."
-    ]
+    educationPeriod: ["2024", "2026"]
 }

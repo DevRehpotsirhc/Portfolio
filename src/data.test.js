@@ -231,38 +231,16 @@ describe("projects", () => {
 })
 
 describe("cv", () => {
-    it("has the header fields", () => {
-        for (const key of ["fullName", "headline", "location", "summary"]) {
-            expect(isNonEmptyString(cv[key]), key).toBe(true)
+    it("has the full name and the dates", () => {
+        expect(isNonEmptyString(cv.fullName)).toBe(true)
+        for (const period of [cv.educationPeriod, experience[3].cvPeriod, experience[1].cvPeriod]) {
+            expect(period).toHaveLength(2)
         }
     })
-
-    it("every CV skill category exists in technicalSkills", () => {
-        for (const [, source] of cv.skills.categories) {
-            expect(technicalSkills[source], source).toBeDefined()
-        }
-    })
-
-    it("renamed and omitted skills exist in technicalSkills", () => {
-        const names = new Set(Object.values(technicalSkills).flat().map(([name]) => name))
-        for (const name of [...Object.keys(cv.skills.rename), ...cv.skills.omit]) {
-            expect(names.has(name), name).toBe(true)
-        }
-    })
-
-    it.each(Object.values(experience).filter((e) => e.cv).map((e) => [e.company, e.cv]))(
-        "%s CV entry has position, company, period and bullets",
-        (_, job) => {
-            expect(isNonEmptyString(job.position)).toBe(true)
-            expect(isNonEmptyString(job.company)).toBe(true)
-            expect(job.period.length).toBeGreaterThan(0)
-            expect(job.bullets.length).toBeGreaterThan(0)
-        }
-    )
 
     it("languages have a CV level", () => {
         for (const lang of languages) {
-            expect(isNonEmptyString(lang.cvLevel || lang.level)).toBe(true)
+            expect(isNonEmptyString(lang.cvLevel)).toBe(true)
         }
     })
 })

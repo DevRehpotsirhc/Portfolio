@@ -56,7 +56,7 @@ export const findEngine = () => {
     return null
 }
 
-export const INSTALL_HELP = `No LaTeX engine was found. Install one of these and run the command again:
+const INSTALL_HELP = `No LaTeX engine was found. Install one of these and run the command again:
   - MiKTeX (Windows):  winget install MiKTeX.MiKTeX
       then enable automatic package installs once:
       initexmf --set-config-value [MPM]AutoInstall=1

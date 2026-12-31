@@ -2,11 +2,10 @@
  * renderRoleCv.js
  * ------------------------------------------------------------------
  * LaTeX source of a one-page CV tailored to a role (see roles.js) in
- * English or Spanish. Shares the look and the helpers of renderCv.js;
- * contact data, dates and languages come from src/data.js.
+ * English or Spanish. Contact data, dates and languages come from src/data.js.
  * ------------------------------------------------------------------
  */
-import { escapeLatex as tex, escapeUrl, formatPeriod, formatPhone, itemize } from "./renderCv.js"
+import { escapeLatex as tex, escapeUrl, formatPeriod, formatPhone, itemize } from "./latex.js"
 
 const LABELS = {
     en: {
@@ -51,7 +50,7 @@ export const renderRoleCv = (cv, data, lang) => {
 
     const jobs = cv.experience.map(({ id, position, company, bullets }) =>
         [
-            `\\textbf{${tex(position)}} | ${tex(company)} \\hfill \\textit{${formatPeriod(localizePeriod(data.experience[id].cv.period, lang))}}`,
+            `\\textbf{${tex(position)}} | ${tex(company)} \\hfill \\textit{${formatPeriod(localizePeriod(data.experience[id].cvPeriod, lang))}}`,
             "",
             itemize(bullets.map(tex))
         ].join("\n")

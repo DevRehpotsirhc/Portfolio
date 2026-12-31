@@ -11,7 +11,7 @@ const KEYS = ["profile", "contact", "ui", "experience", "softSkills", "portfolio
 const SAME_IN_BOTH = [data.profile.name, "Hugging Face"]
 
 const texts = (value, key = "") => {
-    if (["href", "years", "cv", "stack", "technologies", "iconClassName", "icon", "collections", "flag", "image", "company", "languageLink"].includes(key)) return []
+    if (["href", "years", "cvPeriod", "stack", "technologies", "iconClassName", "icon", "collections", "flag", "image", "company", "languageLink"].includes(key)) return []
     if (typeof value === "string") return value.includes(" ") ? [value] : []
     if (value && typeof value === "object") return Object.entries(value).flatMap(([k, v]) => texts(v, k))
     return []

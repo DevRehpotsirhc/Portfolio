@@ -581,7 +581,7 @@ export const resolveRole = (id, data, lang) => {
         ],
         projects: role.projects.map((p) => ({ ...p, name: pick(p.name), detail: pick(p.detail) })),
         achievements: role.achievements.map(pick),
-        education: [{ title: pick(EDUCATION.title), institution: pick(EDUCATION.institution), period: data.cv.education[0].period }],
+        education: [{ title: pick(EDUCATION.title), institution: pick(EDUCATION.institution), period: data.cv.educationPeriod }],
         certifications: role.certs.map((c) => ({ ...CERTS[c], name: pick(CERTS[c].name), issuer: pick(CERTS[c].issuer) })),
         languages: [...data.languages]
             .sort((a, b) => b.proficiency - a.proficiency)
